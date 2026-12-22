@@ -32,12 +32,12 @@ function handla(){
 function spela(){
   s.steg(.2); const v = s.vidDisk(); if(v?.lage === 'disk') s.incheckning(v);
   for(const h of [...s.hogar]) if(h.t > 1.5 && slump() < .3) s.plocka(h);
-  for(const k of s.kunder){ if(k.spegel && slump() < .05) s.styla(k, slump() < .8 ? k.onskar : k.val[0]); else if(k.lage === 'vill' && k.vantat > 1.5) s.hjalp(k); }
+  for(const k of s.kunder){ if(k.spegel && slump() < .05) s.styla(k, slump() < .8 ? k.onskar : k.val[0], k.onHf && (slump() < .8 ? k.onHf : k.valHf[0]), k.onSm && (slump() < .8 ? k.onSm : k.valSm[0])); else if(k.blyg && slump() < .05) s.trosta(k, slump() < .8 ? k.blyg : 'nalle'); else if(k.lage === 'vill' && k.vantat > 1.5) s.hjalp(k); }
 }
 for(let d = 0; d < dagar; d++) for(let p = 0; p < pass; p++){
   if(d || p){ const f = s.franvaro(3600 * (p ? 4 : 14)); s.fa(f.mynt); S.glans += f.glans; }
-  s.dag('d' + d); s.taGava('d' + d, 'd' + (d - 1)); s.nivakoll();
+  s.dag('d' + d); s.taGava('d' + d, 'd' + (d - 1)); s.nivakoll(); if(p === 1 && s.rusOppen('d' + d)){ s.rusKlar('d' + d, 14 + Math.floor(slump() * 10)); akt += 90; }
   for(let i = 0; i < min * 300; i++){ t += 200; akt += .2; spela(); if(i % 15 === 0) handla(); if(!glansNar && S.glans >= s.nastaMal().glans) glansNar = akt; }
   t += 3600e3 * (p < pass - 1 ? 4 : 14) - min * 60e3;
 }
-console.log(logg.join('\n')); console.log(`slut: nivå ${S.niva}, ${S.glans} glans, ${S.mynt} mynt, ${s.inkomst().toFixed(0)}/s, kunder ${S.kunder}, dia ${S.dia}, rader ${S.rad}, kvar: ${JSON.stringify(s.kravKvar())}\n`, RUMSID.map((k) => S.rum[k] ? `${k}:${S.rum[k].niva}/${s.antal(k)}/${S.rum[k].pers}` : '').join(' '));
+console.log(logg.join('\n')); console.log('stamkunder', Object.values(S.stam).map((x) => x.n).join(' '), '· proven kvar', JSON.stringify(S.prov)); console.log(`slut: nivå ${S.niva}, ${S.glans} glans, ${S.mynt} mynt, ${s.inkomst().toFixed(0)}/s, kunder ${S.kunder}, dia ${S.dia}, rader ${S.rad}, kvar: ${JSON.stringify(s.kravKvar())}\n`, RUMSID.map((k) => S.rum[k] ? `${k}:${S.rum[k].niva}/${s.antal(k)}/${S.rum[k].pers}` : '').join(' '));
