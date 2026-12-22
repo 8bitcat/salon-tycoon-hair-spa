@@ -44,7 +44,7 @@ export const koLangd = () => KO.length;
 
 // ---------- små besked och belöningar som flyger till sin räknare (K17) ----------
 let tT = null; export function besked(text, ikon){ const b = $('#besked'); b.replaceChildren(...[ikon && ik(ikon, 36), el('span', '', text)].filter(Boolean)); b.classList.add('syns'); clearTimeout(tT); tT = setTimeout(() => b.classList.remove('syns'), 2600); }
-let luft = 0; const MAL = { mynt: '#mynt .ik', dia: '#dia .ik', glans: '#niva .ik', ros: '[data-id="uppdrag"] .ik' };
+let luft = 0; const MAL = { mynt: '#mynt .ik', dia: '#dia .ik', glans: '#niva .ik', hjarta: '#niva .ik', ros: '[data-id="uppdrag"] .ik' };
 export function flyg(typ, x, y, n = 6, klart){
   const m = $(MAL[typ])?.getBoundingClientRect(); if(!m) { klart?.(); return; } n = Math.min(n, Math.max(1, 26 - luft)); let kvar = n;
   for(let i = 0; i < n; i++){ const e = ik(typ, 36); e.classList.add('flyg'); luft++; $('#flygyta').append(e); const vx = (Math.random() - .5) * 70, vy = -20 - Math.random() * 46, a = e.animate([{ transform: `translate(${x - 18}px,${y - 18}px) scale(.6)` }, { transform: `translate(${x - 18 + vx}px,${y - 18 + vy}px) scale(1.15)`, offset: .3, easing: 'ease-in' }, { transform: `translate(${m.left + m.width / 2 - 18}px,${m.top + m.height / 2 - 18}px) scale(.8)` }], { duration: 560 + i * 45, easing: 'ease-out' });

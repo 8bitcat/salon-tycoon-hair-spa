@@ -7,7 +7,7 @@ Koncept: `KONCEPT.md`. Alla val och K1–K27-kontrollen: `BESLUT.md`.
 ## Läget nu
 - **1.0 (bygge 1) granskas:** reviewSubmission `8fca5f64-6e38-4f8e-9fef-6430402c685d`, WAITING_FOR_REVIEW sedan 22 dec 19:32,
   AFTER_APPROVAL, med alla sex köpen. **Koppla inte om bygget och dra inte tillbaka inskicket.**
-- **TestFlight:** bygge 1 VALID, IN_BETA_TESTING, Carl INSTALLED. inskickskoll 0 fel, 1 varning (spelet fanns inte i applistan).
+- **TestFlight:** bygge 2 VALID, IN_BETA_TESTING, Carl INSTALLED (22 dec 20:05). inskickskoll 0 fel, 1 varning (spelet fanns inte i applistan).
 - **Butiken:** 15 språk, 90 bilder, gratis, 174 länder (inte Kina).
 - **Första rapporten** är klar: https://kingensdator.taildec823.ts.net/rapport/salon-tycoon-hair-spa/ (byggs av
   `kontrolltorn/app/rapporter/_verktyg/salon/sida.py`). Vänta på Carls val innan förslagen byggs.

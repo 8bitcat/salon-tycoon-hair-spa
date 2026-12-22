@@ -24,6 +24,7 @@ const RIT = {
   kryss(P){ for(const d of [0, 1]){ P.linje(3 + d, 3, 12, 12 - d, V[0]); P.linje(3, 3 + d, 12 - d, 12, V[0]); P.linje(12 - d, 3, 3, 12 - d, V[0]); P.linje(12, 3 + d, 3 + d, 12, V[0]); } },
   bock(P){ for(const d of [0, 1, 2]){ P.linje(2, 6 + d, 6, 10 + d, M[2]); P.linje(6, 10 + d, 13, 3 + d, M[2]); } },
   upp(P){ for(let i = 0; i < 6; i++) P.rect(7 - i, 2 + i, 2 + i * 2, 1, 0x86c04a); P.rect(5, 8, 6, 6, 0x86c04a); P.rect(5, 8, 1, 6, 0xa8d65a); P.rect(10, 8, 1, 6, 0x4c8a36); },
+  byt(P){ for(const [y, d] of [[4, 1], [10, -1]]){ P.rect(3, y, 10, 2, 0x549c84); for(let i = 0; i < 4; i++) P.rect(d > 0 ? 13 - i : 2 + i, y - i + 0, 1, 2 + i * 2, 0x549c84); P.rect(3, y, 10, 1, 0x7cc4a4); } },
   plus(P){ P.rect(6, 2, 4, 12, 0x86c04a); P.rect(2, 6, 12, 4, 0x86c04a); P.rect(6, 2, 1, 5, 0xa8d65a); P.rect(2, 6, 5, 1, 0xa8d65a); },
   pil(P){ P.rect(5, 0, 6, 8, G[1]); for(let i = 0; i < 7; i++) P.rect(1 + i, 8 + i, 14 - i * 2, 1, G[1]); P.rect(5, 0, 1, 8, G[0]); P.rect(10, 0, 1, 8, G[2]); },
   ros(P){ P.ellips(7.5, 7, 5, 5, 0xe8604c); P.ellips(7.5, 7, 3, 3, 0xff9a84); P.px(7, 7, 0x8c2636); P.rect(4, 11, 3, 4, 0xe8604c); P.rect(9, 11, 3, 4, 0xe8604c); P.px(4, 4, 0xffc0b0); },
