@@ -90,8 +90,9 @@ export class Scen {
     const cy = Math.round(this.cam * Z * d) / (Z * d), z = Z * d; g.setTransform(z, 0, 0, z, this.ox * z, -cy * z); g.imageSmoothingEnabled = false;
     const y0 = cy - 4, y1 = cy + this.bh + 4, ser = (y, h) => y < y1 && y + h > y0, bi = (b, x, y) => g.drawImage(b, Math.round(x), Math.round(y)); const lyx = S.lyxPa(), slut = this.slutY();
     // marken, gatan och sjön
-    const str = S.S.ort === 'strand', mark = (b) => str ? R.sand(b) : b; g.fillStyle = str ? '#e8cd9a' : '#86c04a'; g.fillRect(-this.ox, y0, this.bw + 1, this.bh + 8); if(ser(-120, 120)) bi(mark(R.gata(this.bw + 1, 120)), -this.ox, -120); const mh = 180; if(ser(slut - 20, mh)) { bi(mark(R.gron(this.bw + 1, mh, 1)), -this.ox, slut - 20); g.fillStyle = '#3e9ad0'; g.fillRect(-this.ox, slut - 20 + mh, this.bw + 1, 200); }
+    const str = S.S.ort === 'strand', mark = (b) => str ? R.sand(b) : b; g.fillStyle = str ? '#e8cd9a' : '#86c04a'; g.fillRect(-this.ox, y0, this.bw + 1, this.bh + 8); if(ser(-120, 120)) bi(mark(R.gata(this.bw + 1, 120)), -this.ox, -120);
     for(let y = 0; y < slut - 20; y += 60) if(ser(y, 60)){ const r = mark(R.gron(this.bw + 1, 60, 0)); g.drawImage(r, 0, 0, this.ox + 1, 60, -this.ox, y, this.ox + 1, 60); g.drawImage(r, 0, 0, this.ox + 1, 60, BREDD, y, this.ox + 1, 60); }
+    const mh = 180; if(ser(slut - 20, mh)) { bi(mark(R.gron(this.bw + 1, mh, 1)), -this.ox, slut - 20); g.fillStyle = '#3e9ad0'; g.fillRect(-this.ox, slut - 20 + mh, this.bw + 1, 200); }
     // huset
     if(ser(0, REC)) bi(str ? R.farga(R.receptionsbild(lyx, REC), 188, 'klipp') : R.receptionsbild(lyx, REC), 0, 0);
     const F = []; // allt som sorteras på höjden: [y, rita]
@@ -160,10 +161,11 @@ export class Scen {
   }
 
   bubbla(x, y, ik, farg = '#fffaf4', puls = 0){
-    const g = this.g, b = Math.round(Math.sin(this.t * 5) * puls), X = Math.round(x) - 11, Y = Math.round(y) - 12 + b, K = '#4a2e30'; g.fillStyle = K; g.fillRect(X + 1, Y - 1, 20, 23); g.fillRect(X - 1, Y + 1, 24, 19); g.fillRect(X, Y, 22, 21); g.fillStyle = farg; g.fillRect(X + 1, Y, 20, 21); g.fillRect(X, Y + 1, 22, 19); g.fillStyle = 'rgba(90,40,40,.18)'; g.fillRect(X + 1, Y + 19, 20, 2); g.fillStyle = K; g.fillRect(X + 8, Y + 22, 6, 1); g.fillRect(X + 9, Y + 23, 4, 1); g.fillRect(X + 10, Y + 24, 2, 1); g.fillStyle = farg; g.fillRect(X + 9, Y + 21, 4, 1); g.fillRect(X + 10, Y + 22, 2, 1); g.drawImage(ikon(ik), X + 2, Y + 1);
+    const g = this.g, b = Math.round(Math.sin(this.t * 5) * puls), X = Math.round(x) - 11, Y = Math.round(y) - 12 + b, K = '#4a2e30'; g.fillStyle = K; g.fillRect(X + 1, Y - 1, 20, 23); g.fillRect(X - 1, Y + 1, 24, 19); g.fillRect(X, Y, 22, 21); g.fillStyle = farg; g.fillRect(X + 1, Y, 20, 21); g.fillRect(X, Y + 1, 22, 19); g.fillStyle = '#ffffff'; g.fillRect(X + 1, Y, 20, 1); g.fillRect(X, Y + 1, 1, 18); g.fillStyle = 'rgba(90,40,40,.2)'; g.fillRect(X + 1, Y + 19, 20, 2); g.fillRect(X + 21, Y + 2, 1, 17); g.fillStyle = K; g.fillRect(X + 8, Y + 22, 6, 1); g.fillRect(X + 9, Y + 23, 4, 1); g.fillRect(X + 10, Y + 24, 2, 1); g.fillStyle = farg; g.fillRect(X + 9, Y + 21, 4, 1); g.fillRect(X + 10, Y + 22, 2, 1); g.drawImage(ikon(ik), X + 2, Y + 1);
   }
   text(s, x, y, farg = '#fff8ec', st = 11, just = 'center'){ const g = this.g; g.font = `${st}px Jersey`; g.textAlign = just; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 2.2; g.strokeStyle = '#3c2224'; g.strokeText(s, x, y); g.fillStyle = farg; g.fillText(s, x, y); }
-  skylt(x, y, w, h, f = '#a8645a'){ const g = this.g; g.fillStyle = '#3c2224'; g.fillRect(x + 1, y, w - 2, h); g.fillRect(x, y + 1, w, h - 2); g.fillStyle = f; g.fillRect(x + 1, y + 1, w - 2, h - 2); g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(x + 1, y + 1, w - 2, 1); g.fillStyle = 'rgba(40,16,16,.25)'; g.fillRect(x + 1, y + h - 2, w - 2, 1); }
+  // träskylten: rundade hörn, ljus överkant, skuggad underkant och mässingsnitar
+  skylt(x, y, w, h, f = '#a8645a'){ const g = this.g; g.fillStyle = '#3c2224'; g.fillRect(x + 1, y, w - 2, h); g.fillRect(x, y + 1, w, h - 2); g.fillStyle = f; g.fillRect(x + 1, y + 1, w - 2, h - 2); g.fillStyle = 'rgba(255,240,210,.42)'; g.fillRect(x + 2, y + 1, w - 4, 1); g.fillRect(x + 1, y + 2, 1, h - 5); g.fillStyle = 'rgba(60,20,40,.3)'; g.fillRect(x + 1, y + h - 3, w - 2, 2); g.fillRect(x + w - 2, y + 2, 1, h - 5); g.fillStyle = 'rgba(30,20,20,.22)'; g.fillRect(x + 1, y + h, w - 2, 1); g.fillStyle = '#f6d050'; g.fillRect(x + 2, y + 2, 1, 1); g.fillRect(x + w - 3, y + 2, 1, 1); }
   overlag(g, S, T, bi, dt){
     const y0 = this.cam - 10, y1 = this.cam + this.bh + 10, F = this.format;
     // nya rum är täckta av ett randigt skynke tills kameran är framme, sedan dras det upp
