@@ -1,0 +1,157 @@
+// Salongen som modell: kunder, stationer, personal, pengar, nivåer, uppdrag och frånvaro. Ritar ingenting och rör inte
+// webbläsaren, så tools/sim.mjs kan spela veckor på några sekunder. Scenen och menyerna lyssnar med pa(händelse, fn).
+import { RUM, RUMSID, NIVAER, DEKOR, TEMAN, TEMASTEG, STILAR, STILSTEG, UPPDRAG, UPPDRAGDIA, UPPDRAGROS, GAVOR, MAXRUM } from './data.js';
+
+export const BREDD = 184, MITTX = 92, REC = 88, RUMH = 104, RUMB = 74;    // samma mått som ritningarna i rum.js
+export const DISK = { x: 40, y: 72 }, DORR = { x: 91, y: 26 };
+const FART = 36, ROCK = new Set(['massage', 'bastu', 'pool', 'hud', 'sjo']);
+
+export const lada = (k) => { const r = RUM[k]; return { x: r.sida ? BREDD - 3 - RUMB : 3, y: REC + r.rad * RUMH, sida: r.sida }; };
+// platsens övre vänstra hörn (stationsbilden är 36×46, kundens fötter på rad 40)
+export const plats = (k, i) => { const l = lada(k); return k === 'sjo' ? { x: [4, 40, 108, 144][i], y: l.y + 38 } : { x: l.x + 1 + (i % 2) * 36, y: l.y + 15 + (i >> 1) * 40 }; };
+export const soffor = (n) => { const P = []; for(let i = 0; i < n; i++) P.push({ x: 122 + (i % 3) * 21, y: 58 + Math.floor(i / 3) * 25 }); return P; };
+
+export function nyttSpel(){
+  return { v: 1, mynt: 0, dia: 10, glans: 0, niva: 1, rum: { klipp: { niva: 1, st: [1, 0, 0, 0], pers: 0 } }, rec: 0, dekor: {}, stil: {}, agt: {}, boost: 0, kunder: 0, spegel: 0, stj: 0,
+    uppdrag: null, gava: { dag: '', n: 0, svit: 0 }, tema: { v: -1, ros: 0, tagna: 0 }, guide: 0, tips: {}, pass: 0, dagar: 0, sistDag: '', sist: 0, tx: [], erb: 0, namn: -1, notis: 0, idag: 0, brist: 0 };
+}
+
+export class Salong {
+  constructor(sparat, { nu = Date.now, slump = Math.random } = {}){
+    this.S = { ...nyttSpel(), ...(sparat || {}) }; this.nu = nu; this.r = slump; this.lyss = {};
+    this.kunder = []; this.hogar = []; this.arb = []; this.t = 0; this.nasta = 1; this.recT = 0; this.spegelT = 6; this.duKo = []; this.nr = 1; this.takt = { sum: 0 }; this.guidad = false;
+    this.byggOm();
+  }
+  pa(h, f){ (this.lyss[h] ||= []).push(f); return this; }
+  sag(h, ...a){ for(const f of this.lyss[h] || []) f(...a); }
+
+  // ---------- frågor ----------
+  byggt(k){ const r = this.S.rum[k]; return !!r && !r.klar; }
+  byggda(){ return RUMSID.filter((k) => this.byggt(k)); }
+  antal(k){ return this.S.rum[k] ? this.S.rum[k].st.reduce((a, b) => a + b, 0) : 0; }
+  stolar(){ return Math.min(6, 3 + Math.floor(this.S.niva / 2)); }
+  stilbonus(){ let n = 0; for(const v of Object.values(this.S.stil)) for(const s of STILSTEG) if(v >= s) n++; return 1 + n * .02; }
+  dubbel(){ return (this.S.agt.allt ? 2 : 1) * (this.S.boost > this.nu() ? 2 : 1); }
+  rumsfaktor(k, niva){ const r = this.S.rum[k]; const n = niva || r?.niva || 1; let f = (1 + (n - 1) * .22) * (n >= 10 ? 1.5 : 1) * (n >= 20 ? 1.6 : 1) * (n >= 30 ? 2 : 1); f *= 1 + ((r?.dv ? 1 : 0) + (r?.dg ? 1 : 0)) * .04; if(this.S.agt.lyx) f *= 1.2; return f; }
+  lon(k, niva){ return Math.max(1, Math.round(RUM[k].lon * this.rumsfaktor(k, niva) * this.stilbonus() * this.dubbel())); }
+  // mynt per sekund när allt rullar (för frånvaro, priser i «minuter» och tiden kvar till nästa mål)
+  inkomst(){ const kap = this.byggda().map((k) => ({ k, c: Math.max(.35, Math.min(this.S.rum[k].pers, this.antal(k))) / (RUM[k].tid + 5) })); const floden = 1 / this.intervall(); const snitt = this.behandlingar(); const tot = kap.length || 1;
+    return kap.reduce((s, { k, c }) => s + this.lon(k) * Math.min(c, floden * snitt / tot), 0); }
+  behandlingar(){ const n = this.byggda().length; return Math.min(3, 1 + (n - 1) * .45); }
+  intervall(){ const n = RUMSID.reduce((a, k) => a + (this.byggt(k) ? this.antal(k) : 0), 0); return Math.max(1.5, 7.5 / (1 + n * .28)); }
+  prisUpp(k){ const r = this.S.rum[k]; return Math.round((RUM[k].pris || 90) * .2 * Math.pow(1.24, r.niva - 1) + RUM[k].lon * 2); }
+  prisStol(k){ const n = this.antal(k); return Math.round(Math.max(RUM[k].pris * .35, k === 'klipp' ? 30 : 0) * [0, 1, 2.6, 6][n]) || 0; }
+  prisPers(k){ const n = this.S.rum[k].pers; return Math.round(Math.max(RUM[k].pris * .3, k === 'klipp' ? 60 : 90) * [1, 1.8, 3.6, 7][n]); }
+  prisRec(){ return 1200; }
+  prisDekor(d){ return Math.max(60, Math.round(this.inkomst() * 60 * DEKOR[d].min)); }
+  // efter nivå 10 fortsätter målen som stjärnor, så att det alltid finns ett nästa steg
+  nastaMal(){ return NIVAER[this.S.niva] || { stjarna: this.S.stj + 1, glans: Math.round(NIVAER[9].glans * Math.pow(1.5, this.S.stj + 1) / 1000) * 1000, dia: 60, mynt: Math.round(this.inkomst() * 1800) }; }
+  forraMal(){ return this.S.niva < 10 ? NIVAER[this.S.niva - 1].glans : Math.round(NIVAER[9].glans * Math.pow(1.5, this.S.stj) / 1000) * 1000; }
+  nastaRum(){ return RUMSID.find((k) => !this.S.rum[k]); }
+  byggKvar(k){ const r = this.S.rum[k]; return r?.klar ? Math.max(0, r.klar - this.nu()) : 0; }
+  snabbDia(k){ return Math.max(1, Math.ceil(this.byggKvar(k) / 60000 / 3)); }
+  max(k){ return this.S.rum[k].niva >= MAXRUM; }
+
+  // ---------- pengar ----------
+  fa(n){ this.S.mynt += Math.round(n); this.sag('mynt'); }
+  dra(n){ if(this.S.mynt < n) return false; this.S.mynt -= n; this.sag('mynt'); return true; }
+  draDia(n){ if(this.S.dia < n) return false; this.S.dia -= n; this.sag('mynt'); return true; }
+  faDia(n){ this.S.dia += n; this.sag('mynt'); }
+  // ---------- köp i salongen: svarar 'ok' eller vad som fattas ----------
+  byggRum(k){ const d = RUM[k]; if(this.S.rum[k]) return 'finns'; if(this.S.niva < d.niva) return 'niva'; if(!this.dra(d.pris)) return 'mynt';
+    this.S.rum[k] = { niva: 1, st: [1, 0, 0, 0], pers: 0, klar: this.nu() + d.bygg * 1000 }; this.sag('bygge', k); return 'ok'; }
+  snabba(k){ if(!this.byggKvar(k)) return 'klar'; if(!this.draDia(this.snabbDia(k))) return 'dia'; this.S.rum[k].klar = this.nu(); return 'ok'; }
+  stall(k, i){ const r = this.S.rum[k]; if(r.st[i]) return 'upptagen'; if(!this.dra(this.prisStol(k))) return 'mynt'; r.st[i] = 1; this.byggOm(); this.sag('stol', k, i); return 'ok'; }
+  anstall(k){ const r = this.S.rum[k]; if(r.pers >= this.antal(k)) return 'stol'; if(!this.dra(this.prisPers(k))) return 'mynt'; r.pers++; this.byggOm(); this.sag('anstalld', k); return 'ok'; }
+  anstallRec(){ if(this.S.rec) return 'finns'; if(!this.dra(this.prisRec())) return 'mynt'; this.S.rec = 1; this.sag('anstalld', 'rec'); return 'ok'; }
+  uppgradera(k){ if(this.max(k)) return 'max'; if(!this.dra(this.prisUpp(k))) return 'mynt'; this.S.rum[k].niva++; this.rakna('upp', 1); this.sag('upp', k); return 'ok'; }
+  kopDekor(d){ const D = DEKOR[d]; if(D.dia ? !this.draDia(D.dia) : !this.dra(this.prisDekor(d))) return D.dia ? 'dia' : 'mynt'; this.S.dekor[d] = (this.S.dekor[d] || 0) + 1; return 'ok'; }
+  dekorKvar(d){ let n = this.S.dekor[d] || 0; for(const r of Object.values(this.S.rum)) if(r.dv === d || r.dg === d) n--; return n; }
+  hang(k, falt, d){ const r = this.S.rum[k]; if(d && this.dekorKvar(d) < 1) return 'slut'; r[falt] = d || undefined; this.sag('dekor', k); return 'ok'; }
+
+  // ---------- personalen ----------
+  byggOm(){ const gammal = this.arb; this.arb = []; for(const k of RUMSID){ const r = this.S.rum[k]; if(!r) continue; for(let i = 0; i < r.pers; i++) this.arb.push(gammal.find((a) => a.k === k && a.i === i) || { k, i, plats: -1, kund: null }); } }
+  // ---------- kunderna ----------
+  onskemal(){ const B = this.byggda(), kvar = B.filter((k) => k !== 'klipp'), ut = []; if(this.r() < .7 || !kvar.length) ut.push('klipp'); const n = Math.min(kvar.length, ut.length ? Math.floor(this.r() * 2.2) : 1 + Math.floor(this.r() * 2));
+    for(let i = 0; i < n; i++){ const v = kvar.splice(Math.floor(Math.pow(this.r(), .7) * kvar.length), 1)[0]; if(v) ut.push(v); } return ut.sort((a, b) => RUM[a].niva - RUM[b].niva); }
+  nyKund(o = {}){
+    const i = (n) => Math.floor(this.r() * n), h = this.r() < .5, k = { nr: this.nr++, ut: { hy: i(5), fr: 0, hf: i(4), kl: i(8), roll: null }, vill: o.vill || this.onskemal(), lage: 'ute', x: h ? -24 : BREDD + 24, y: -8, rikt: h ? 3 : 2, vag: [], gick: 0, vantat: 0 };
+    this.kunder.push(k); this.kosta(); return k;
+  }
+  ute(){ return this.kunder.filter((k) => k.lage === 'ute'); }
+  vidDisk(){ return this.kunder.find((k) => k.lage === 'disk' || k.lage === 'tilldisk'); }
+  kosta(){ this.ute().forEach((k, i) => { const x = DORR.x - 4 - i * 15, y = -9; if(k.mx !== x){ k.mx = x; k.vag = [[x, y]]; } }); }
+  ga(k, ...p){ k.vag = p; }
+  // vägen: genom mittgången till raden och in i rummet
+  vagTill(k, x, y){ const p = []; if(Math.abs(k.x - MITTX) > 14 && Math.abs(k.y - y) > 3) p.push([MITTX + (k.nr % 5) - 2, k.y]); if(Math.abs(k.y - y) > 3) p.push([MITTX + (k.nr % 5) - 2, y]); p.push([x, y]); return p; }
+  incheckning(k, tryck = true){ if(!k || k.lage !== 'disk') return false; k.lage = 'vidare'; if(tryck) this.rakna('disk', 1); this.sag('incheckad', k, tryck); this.vidare(k); return true; }
+  ledig(k){ const r = this.S.rum[k]; if(!this.byggt(k)) return -1; let b = -1, s = 9; for(let i = 0; i < 4; i++) if(r.st[i] && !this.kunder.some((c) => c.rum === k && c.pl === i)){ const v = i + this.r() * .5; if(v < s){ s = v; b = i; } } return b; }
+  vidare(k){
+    const n = k.vill[0]; if(!n){ this.hem(k); return; }
+    const p = this.ledig(n);
+    if(p >= 0){ this.lamnaSoffa(k); k.rum = n; k.pl = p; k.lage = 'till'; const q = plats(n, p); k.ut.roll = ROCK.has(n) ? 'rock' : null; this.ga(k, ...this.vagTill(k, q.x + 18, q.y + 43)); return; }
+    if(k.lage === 'vantar') return;
+    const S = soffor(this.stolar()), i = S.findIndex((_, j) => !this.kunder.some((c) => c.soffa === j)); k.lage = 'vantar'; k.rum = null; k.pl = -1;
+    if(i >= 0){ k.soffa = i; this.ga(k, ...this.vagTill(k, S[i].x, S[i].y + 2)); } else { k.soffa = null; this.ga(k, [MITTX + (k.nr % 7) * 4 - 12, 60 + (k.nr % 4) * 6]); }
+  }
+  lamnaSoffa(k){ k.soffa = null; }
+  hem(k){ k.lage = 'hem'; k.rum = null; k.pl = -1; k.ut.roll = null; k.glad = 1; this.ga(k, ...this.vagTill(k, MITTX + 4, 40), [DORR.x + 3, 24], [DORR.x + 6, -14], [this.r() < .5 ? -30 : BREDD + 30, -22]); }
+  // spelaren arbetar själv i stolar utan ledig personal, en kund i taget
+  hjalp(k){ if(k.lage !== 'vill') return false; if(this.duKo.includes(k)) return false; this.duKo.push(k); this.sag('hjalp', k); return true; }
+  starta(k, vem){ k.lage = 'jobb'; k.t = 0; k.tid = RUM[k.rum].tid * (vem === 'du' ? .7 : 1); k.vem = vem; this.sag('start', k); }
+  klar(k){
+    const rum = k.rum, n = this.lon(rum) * (k.stil === 2 ? 3 : k.stil === 1 ? 1.5 : 1);
+    if(rum === 'klipp'){ if(!k.ut.fr) k.ut.fr = 1 + Math.floor(this.r() * 10); } if(rum === 'farg') k.ut.hf = 2 + Math.floor(this.r() * 6);
+    this.hogar.push({ k: rum, i: k.pl, n: Math.round(n), t: 0, id: this.nr++ }); this.S.glans += RUM[rum].g; this.sag('klar', k, rum);
+    k.vill.shift(); k.vem = null; k.stil = 0; k.spegel = false; k.lage = 'vidare'; k.rum = null; k.pl = -1; k.ut.roll = null;
+    if(!k.vill.length){ this.S.glans += 1; this.S.kunder++; this.S.idag++; this.rakna('kunder', 1); this.ros(1); this.sag('nojd', k); } this.nivakoll(); this.vidare(k);
+  }
+  plocka(h, tryck = true){ const i = this.hogar.indexOf(h); if(i < 0) return 0; this.hogar.splice(i, 1); const n = tryck ? Math.round(h.n * 1.25) : h.n; this.fa(n); if(tryck) this.rakna('mynt', 1); this.sag('plockad', h, n, tryck); return n; }
+  // spegelstunden: rätt frisyr ger 3×, annan 1,5×
+  styla(k, fr){ const ratt = fr === k.onskar; k.ut.fr = fr; k.stil = ratt ? 2 : 1; k.spegel = false; k.stylad = true; this.S.stil[fr] = (this.S.stil[fr] || 0) + 1; this.S.spegel++; this.S.glans += ratt ? 4 + this.S.niva * 2 : 2; this.rakna('spegel', 1); this.ros(ratt ? 3 : 1); this.sag('stylad', k, ratt); if(k.lage === 'vill') this.starta(k, 'du'); this.nivakoll(); return ratt; }
+
+  steg(dt){
+    this.t += dt; const S = this.S, nu = this.nu();
+    for(const k of RUMSID){ const r = S.rum[k]; if(r?.klar && r.klar <= nu){ delete r.klar; r.pers = Math.max(r.pers, 1); this.byggOm(); this.sag('invigt', k); } }
+    if(!this.guidad){ this.nasta -= dt; if(this.nasta <= 0){ this.nasta = this.intervall() * (.7 + this.r() * .6); if(this.ute().length < 6 && this.kunder.length < 26) this.nyKund(); } }
+    // framme vid disken?
+    if(!this.vidDisk()){ const k = this.ute()[0]; if(k && !k.vag.length){ k.lage = 'tilldisk'; this.ga(k, [DORR.x, -4], [DORR.x, 38], [DISK.x + 14, DISK.y + 10]); this.kosta(); this.sag('dorr'); } }
+    const v = this.vidDisk(); if(v?.lage === 'disk' && (S.rec || S.agt.receptionist)){ this.recT += dt; if(this.recT > (S.agt.receptionist ? .5 : 2.6)){ this.recT = 0; this.incheckning(v, false); } } else this.recT = 0;
+    for(const k of [...this.kunder]){
+      if(k.vag.length){ let kvar = FART * (k.lage === 'hem' ? 1.15 : 1) * dt; while(kvar > 0 && k.vag.length){ const [tx, ty] = k.vag[0], dx = tx - k.x, dy = ty - k.y, d = Math.hypot(dx, dy); if(d <= kvar){ k.x = tx; k.y = ty; k.vag.shift(); kvar -= d; } else { k.x += dx / d * kvar; k.y += dy / d * kvar; k.rikt = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 2 : 3) : dy < 0 ? 1 : 0; kvar = 0; } } k.gick += dt; if(k.vag.length) continue; k.rikt = 0; k.gick = 0; }
+      if(k.lage === 'tilldisk'){ k.lage = 'disk'; k.rikt = 1; this.sag('vidDisk', k); }
+      else if(k.lage === 'till'){ k.lage = 'vill'; k.vantat = 0; if(k.rum === 'klipp' && !this.guidad && this.spegelT <= 0 && !k.stylad){ this.spegelT = 26 + this.r() * 22; this.spegla(k); } }
+      else if(k.lage === 'vantar'){ k.koll = (k.koll || 0) + dt; if(k.koll > .4){ k.koll = 0; if(this.ledig(k.vill[0]) >= 0) this.vidare(k); } }
+      else if(k.lage === 'vill'){ k.vantat += dt; if(k.spegel && k.vantat < 14) continue; const a = this.arb.find((a) => a.k === k.rum && !a.kund); if(a && k.vantat > .3 && !this.duKo.includes(k)){ a.kund = k; a.plats = k.pl; this.starta(k, a); } }
+      else if(k.lage === 'jobb'){ k.t += dt; if(k.spegel && k.t > k.tid - .5) k.spegel = false; if(k.t >= k.tid){ if(k.vem !== 'du' && k.vem) k.vem.kund = null; else this.duKo = this.duKo.filter((x) => x !== k); this.klar(k); } }
+      else if(k.lage === 'hem'){ this.kunder.splice(this.kunder.indexOf(k), 1); }
+    }
+    if(this.duKo.length && this.duKo[0].lage === 'vill') this.starta(this.duKo[0], 'du'); this.duKo = this.duKo.filter((k) => this.kunder.includes(k) && k.rum);
+    this.spegelT -= dt;
+    for(const h of [...this.hogar]){ h.t += dt; if(h.t > 9 && !this.guidad) this.plocka(h, false); }
+  }
+  spegla(k){ k.spegel = true; k.onskar = 1 + Math.floor(this.r() * 10); const v = new Set([k.onskar]); while(v.size < 3) v.add(1 + Math.floor(this.r() * 10)); k.val = [...v].sort(() => this.r() - .5); this.sag('spegel', k); }
+  nivakoll(){ const m = this.nastaMal(); if(this.S.glans >= m.glans){ if(m.stjarna) this.S.stj++; else this.S.niva++; this.fa(m.mynt); this.faDia(m.dia); this.sag('niva', this.S.niva, m); } }
+
+  // ---------- frånvaro ----------
+  taksek(){ return (this.S.agt.receptionist ? 12 : 8) * 3600; }
+  franvaro(sek){ const t = Math.min(sek, this.taksek()); return { mynt: Math.round(this.inkomst() * t * .3), glans: Math.round(t / 3600 * (12 + this.byggda().reduce((s, k) => s + RUM[k].g, 0) * 16)), full: sek >= this.taksek(), t }; }
+  // ---------- dag, uppdrag, gåva, tema ----------
+  dag(d){ const S = this.S; if(S.sistDag !== d){ S.dagar++; S.sistDag = d; S.idag = 0; } if(S.uppdrag?.dag !== d){ const f = [...d].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7), id = Object.keys(UPPDRAG), n = Math.min(2, Math.floor((S.niva - 1) / 3)); S.uppdrag = { dag: d, l: [0, 1, 2].map((i) => { const k = id[(f + i * 2) % id.length]; return { k, mal: UPPDRAG[k].mal[n], n: 0, tagen: 0 }; }) }; }
+    const v = Math.floor((this.nu() / 864e5 + 3) / 7); if(S.tema.v !== v) S.tema = { v, ros: 0, tagna: 0 }; }
+  tema(){ return TEMAN[((this.S.tema.v % TEMAN.length) + TEMAN.length) % TEMAN.length]; }
+  rakna(k, n){ for(const u of this.S.uppdrag?.l || []) if(u.k === k && u.n < u.mal){ u.n = Math.min(u.mal, u.n + n); if(u.n >= u.mal) this.sag('uppdrag', u); } }
+  taUppdrag(i){ const u = this.S.uppdrag.l[i]; if(!u || u.tagen || u.n < u.mal) return null; u.tagen = 1; this.faDia(UPPDRAGDIA); this.ros(UPPDRAGROS); return { dia: UPPDRAGDIA, ros: UPPDRAGROS }; }
+  ros(n){ this.S.tema.ros += n; }
+  temaKlar(){ const t = this.S.tema; return t.tagna < 3 && t.ros >= TEMASTEG[t.tagna]; }
+  taTema(){ if(!this.temaKlar()) return null; const d = this.tema().steg[this.S.tema.tagna++]; this.S.dekor[d] = (this.S.dekor[d] || 0) + 1; return d; }
+  gavaKlar(d){ return this.S.gava.dag !== d; }
+  // en missad dag tar bara bonusen, aldrig kortet man var på
+  taGava(d, igar){ const g = this.S.gava; if(g.dag === d) return null; g.svit = g.dag === igar || !g.dag ? g.svit + 1 : 1; g.dag = d; const G = GAVOR[g.n % 7], b = 1 + Math.min(10, g.svit - 1) * .1, ut = {}; g.n++; if(G.dia) this.faDia(ut.dia = Math.round(G.dia * b)); if(G.mynt) this.fa(ut.mynt = Math.max(100, Math.round(this.inkomst() * 60 * G.mynt * b))); if(G.ros) this.ros(ut.ros = G.ros); return ut; }
+  // ---------- köpen i App Store ----------
+  ge(k){ const S = this.S; if(k === 'startpaket'){ this.faDia(500); S.dekor.guldpalm = (S.dekor.guldpalm || 0) + 1; S.boost = Math.max(S.boost, this.nu()) + 72e5; S.agt[k] = 1; }
+    else if(k === 'receptionist' || k === 'lyx') S.agt[k] = 1; else if(k === 'kista') this.faDia(3000); else if(k === 'pase') this.faDia(200);
+    else if(k === 'allt'){ S.agt.allt = S.agt.receptionist = S.agt.lyx = 1; this.faDia(5000); } else return false; this.sag('kopt', k); return true; }
+  vaxla(){ const n = Math.max(500, Math.round(this.inkomst() * 3600)); return n; }
+}
+export { STILAR };

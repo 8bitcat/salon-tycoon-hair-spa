@@ -1,0 +1,151 @@
+// Salongen på skärmen: kameran, ritordningen, bubblorna, mynten, gnistorna och trycken i världen.
+// En bildpunkt = 2×2 skärmpunkter (Z). Allt ritas på hela bildpunkter utan utjämning.
+import { person, liggande, MITT, FOT } from './folk.js';
+import * as R from './rum.js';
+import { ikon } from './ikon.js';
+import { RUM, RUMSID, DEKOR } from './data.js';
+import { BREDD, MITTX, REC, RUMH, DISK, lada, plats, soffor } from './salong.js';
+export const Z = 2;
+const POSE = { klipp: 'sitt', tvatt: 'skum', farg: 'folie', naglar: 'sitt', smink: 'sitt', bastu: 'handduk', pool: 'bad', hud: 'mask', bar: 'sitt', sjo: 'bad' };
+const VILA = { tvatt: 'sitt', farg: 'sitt', hud: 'sitt' };
+
+export class Scen {
+  constructor(canvas, sal){
+    this.c = canvas; this.g = canvas.getContext('2d'); this.s = sal; this.cam = -86; this.mal = null; this.fart = 0; this.t = 0; this.gnistor = []; this.lappar = []; this.stallning = null; this.fokus = null; this.nyI = {}; this.skak = {}; this.topp = 60; this.botten = 60; this.duUt = { hy: 1, fr: 3, hf: 0, kl: 0, roll: 'du' };
+    this.matt(); addEventListener('resize', () => this.matt()); this.tryck();
+  }
+  matt(){ const d = Math.min(3, Math.max(1, Math.round(devicePixelRatio || 1))); this.d = d; this.W = innerWidth; this.H = innerHeight; this.c.width = this.W * d; this.c.height = this.H * d; this.c.style.width = this.W + 'px'; this.c.style.height = this.H + 'px'; this.bw = Math.ceil(this.W / Z); this.bh = Math.ceil(this.H / Z); this.ox = Math.floor((this.bw - BREDD) / 2); }
+  // sista raden som syns: raden med nästa rum att bygga
+  rader(){ let m = 0; for(const k of RUMSID) if(this.s.S.rum[k] || RUM[k].niva <= this.s.S.niva + 1) m = Math.max(m, RUM[k].rad); return m + 1; }
+  slutY(){ return REC + this.rader() * RUMH; }
+  minY(){ return -30 - this.topp / Z; }
+  maxY(){ return Math.max(this.minY(), this.slutY() + 40 - (this.H - this.botten) / Z); }
+  aka(y, direkt){ const m = Math.max(this.minY(), Math.min(this.maxY(), y - ((this.H - this.botten - this.topp) / 2 + this.topp) / Z)); this.fart = 0; if(direkt) this.cam = m; else this.mal = m; }
+  akaTill(k){ this.aka(lada(k).y + RUMH / 2); }
+  // världens punkt (bildpunkter) → skärmpunkter
+  ut(x, y){ return { x: (x + this.ox) * Z, y: (y - this.cam) * Z }; }
+
+  // ---------- tryck och dragning ----------
+  tryck(){
+    let ner = null; const c = this.c;
+    c.addEventListener('pointerdown', (e) => { ner = { x: e.clientX, y: e.clientY, cy: this.cam, t: performance.now(), drag: false, sy: e.clientY, st: performance.now() }; this.fart = 0; this.mal = null; try { c.setPointerCapture(e.pointerId); } catch { /* ok */ } this.narNer?.(); });
+    c.addEventListener('pointermove', (e) => { if(!ner) return; const d = e.clientY - ner.y; if(!ner.drag && Math.hypot(d, e.clientX - ner.x) > 9) ner.drag = true; if(ner.drag && !this.lasKamera){ const n = performance.now(); this.fart = -(e.clientY - ner.sy) / Z / Math.max(8, n - ner.st) * 1000; ner.sy = e.clientY; ner.st = n; this.cam = Math.max(this.minY() - 12, Math.min(this.maxY() + 12, ner.cy - d / Z)); } });
+    const upp = (e) => { if(!ner) return; const n = ner; ner = null; if(n.drag){ if(performance.now() - n.st > 90) this.fart = 0; return; } this.fart = 0; if(e.type === 'pointerup') this.traff(e.clientX / Z - this.ox, e.clientY / Z + this.cam, e.clientX, e.clientY); };
+    c.addEventListener('pointerup', upp); c.addEventListener('pointercancel', () => { ner = null; });
+    this.drar = () => !!ner?.drag;
+  }
+  // var på skärmen något i världen sitter: guiden, proven och trycken använder samma ställen
+  mal_(typ, o){
+    if(typ === 'disk') return { x: DISK.x + 14, y: DISK.y - 22 };
+    if(typ === 'kund'){ const v = this.kundPos(o); return { x: v.x, y: v.y - 36 }; }
+    if(typ === 'hog'){ const q = plats(o.k, o.i); return { x: q.x + 18, y: q.y + 20 }; }
+    if(typ === 'plats'){ const q = plats(o.k, o.i); return { x: q.x + 18, y: q.y + 24 }; }
+    if(typ === 'skylt'){ const l = lada(o); return { x: l.x + (l.sida ? 74 - 14 : 14), y: l.y + 11 }; }
+    if(typ === 'tomt'){ const l = lada(o); return { x: l.x + (o === 'sjo' ? 89 : 37), y: l.y + 62 }; }
+    return { x: 0, y: 0 };
+  }
+  skarm(typ, o){ const p = this.mal_(typ, o); return this.ut(p.x, p.y); }
+  saker(){
+    const S = this.s, ut = []; if(this.stallning) return this.stallning.lediga.map((i) => ({ typ: 'plats', o: { k: this.stallning.k, i }, r: 20 }));
+    for(const h of S.hogar) ut.push({ typ: 'hog', o: h, r: 17 });
+    for(const k of S.kunder){ if(k.spegel) ut.push({ typ: 'kund', o: k, r: 18, spegel: true }); else if(k.lage === 'vill' && !S.duKo.includes(k)) ut.push({ typ: 'kund', o: k, r: 17 }); }
+    if(S.vidDisk()?.lage === 'disk') ut.push({ typ: 'disk', o: S.vidDisk(), r: 24 });
+    for(const k of RUMSID){ if(S.byggt(k)) ut.push({ typ: 'skylt', o: k, r: 12 }); else if(S.S.rum[k] || RUM[k].rad < this.rader()) ut.push({ typ: 'tomt', o: k, r: 26 }); }
+    return ut;
+  }
+  traff(x, y, sx, sy){
+    let b = null, bd = 1e9; for(const s of this.saker()){ const p = this.mal_(s.typ, s.o), d = Math.hypot(p.x - x, p.y - y) / (s.typ === 'skylt' ? .8 : 1); if(d < s.r && d < bd){ bd = d; b = s; } }
+    if(!b && !this.stallning){ const k = this.s.kunder.find((k) => (k.spegel || k.lage === 'vill') && Math.abs(this.kundPos(k).x - x) < 13 && y < this.kundPos(k).y + 4 && y > this.kundPos(k).y - 34); if(k) b = { typ: 'kund', o: k, spegel: k.spegel }; }
+    if(!b && !this.stallning) for(const k of RUMSID){ const l = lada(k), w = k === 'sjo' ? BREDD : 74; if(x > l.x && x < l.x + w && y > l.y && y < l.y + RUMH && (this.s.S.rum[k] || RUM[k].rad < this.rader())) b = { typ: this.s.byggt(k) ? 'skylt' : 'tomt', o: k }; }
+    if(!b && !this.stallning && y > 40 && y < REC && x > 6 && x < 66) b = { typ: 'reception' };
+    this.gnista(x, y, 'ring', 1); this.narTryck?.(b, sx, sy, { x, y });
+  }
+
+  // ---------- gnistor och siffror ----------
+  gnista(x, y, typ, n = 6, farg){ for(let i = 0; i < n; i++) if(this.gnistor.length < 260) this.gnistor.push({ x, y, typ, farg, t: 0, liv: typ === 'ring' ? .28 : typ === 'anga' ? 1.6 : .7 + Math.random() * .4, vx: (Math.random() - .5) * (typ === 'konfetti' ? 90 : typ === 'anga' ? 8 : 40), vy: typ === 'anga' ? -16 - Math.random() * 8 : -20 - Math.random() * (typ === 'konfetti' ? 90 : 34), i }); }
+  lapp(x, y, text, farg = '#fff8ec'){ this.lappar.push({ x, y, text, farg, t: 0 }); }
+  kundPos(k){
+    if(k.rum && (k.lage === 'vill' || k.lage === 'jobb')){ const q = plats(k.rum, k.pl), T = R.STATION[k.rum]; return { x: q.x + T.sx, y: q.y + T.sy, sitter: true }; } if(k.lage === 'vantar' && k.soffa != null && !k.vag.length) return { x: k.x, y: k.y - 4, sitter: true }; return { x: k.x, y: k.y };
+  }
+
+  rita(dt){
+    this.t += dt; const g = this.g, S = this.s, T = this.t, d = this.d;
+    if(this.mal != null){ this.cam += (this.mal - this.cam) * Math.min(1, dt * 7); if(Math.abs(this.mal - this.cam) < .3){ this.cam = this.mal; this.mal = null; } }
+    else if(!this.drar()){ if(this.fart){ this.cam += this.fart * dt; this.fart *= Math.pow(.03, dt); if(Math.abs(this.fart) < 4) this.fart = 0; } const a = this.minY(), b = this.maxY(); if(this.cam < a) this.cam += (a - this.cam) * Math.min(1, dt * 12); if(this.cam > b) this.cam += (b - this.cam) * Math.min(1, dt * 12); }
+    const cy = Math.round(this.cam * Z * d) / (Z * d), z = Z * d; g.setTransform(z, 0, 0, z, this.ox * z, -cy * z); g.imageSmoothingEnabled = false;
+    const y0 = cy - 4, y1 = cy + this.bh + 4, ser = (y, h) => y < y1 && y + h > y0, bi = (b, x, y) => g.drawImage(b, Math.round(x), Math.round(y)); const lyx = !!S.S.agt.lyx, slut = this.slutY();
+    // marken, gatan och sjön
+    g.fillStyle = '#86c04a'; g.fillRect(-this.ox, y0, this.bw + 1, this.bh + 8); if(ser(-120, 120)) bi(R.gata(this.bw + 1, 120), -this.ox, -120); const mh = 180; if(ser(slut - 20, mh)) { bi(R.gron(this.bw + 1, mh, 1), -this.ox, slut - 20); g.fillStyle = '#3e9ad0'; g.fillRect(-this.ox, slut - 20 + mh, this.bw + 1, 200); }
+    for(let y = 0; y < slut - 20; y += 60) if(ser(y, 60)){ const r = R.gron(this.bw + 1, 60, 0); g.drawImage(r, 0, 0, this.ox + 1, 60, -this.ox, y, this.ox + 1, 60); g.drawImage(r, 0, 0, this.ox + 1, 60, BREDD, y, this.ox + 1, 60); }
+    // huset
+    if(ser(0, REC)) bi(R.receptionsbild(lyx, REC), 0, 0);
+    const F = []; // allt som sorteras på höjden: [y, rita]
+    const lagg = (y, f) => F.push([y, f]);
+    for(let r = 0; r < this.rader(); r++){ const y = REC + r * RUMH; if(!ser(y, RUMH)) continue; if(r < 5) bi(R.korridorbild(lyx), 77, y); }
+    for(const k of RUMSID){ if(RUM[k].rad >= this.rader()) continue; const l = lada(k), r = S.S.rum[k]; if(!ser(l.y, RUMH)) continue; const ny = this.nyI[k];
+      if(S.byggt(k)){ if(k === 'sjo'){ g.drawImage(R.rumsbild('sjo'), 0, l.y); g.drawImage(R.rumsbild('sjo'), 74, l.y); g.drawImage(R.rumsbild('sjo'), 0, 0, 36, RUMH, 148, l.y, 36, RUMH); } else bi(R.rumsbild(k, lyx), l.x, l.y); this.rum(k, l, r, lagg, T); }
+      else { if(k === 'sjo'){ for(const x of [0, 74, 110]) bi(R.tomtrum(!!r), x, l.y); } else bi(R.tomtrum(!!r), l.x, l.y); if(r) lagg(l.y + 100, () => { bi(R.stallning(), l.x + (k === 'sjo' ? 57 : 2), l.y + 28); }); }
+      if(ny){ ny.t += dt; if(ny.t > 1.1) delete this.nyI[k]; } }
+    if(ser(0, slut)){ g.fillStyle = '#5c3630'; for(const x of [0, BREDD - 3]) g.fillRect(x, 0, 3, Math.min(slut, REC + 5 * RUMH)); g.fillStyle = '#b07c68'; for(const x of [1, BREDD - 2]) g.fillRect(x, 0, 1, Math.min(slut, REC + 5 * RUMH)); if(this.rader() < 6 || !0){ const b = Math.min(slut, REC + 5 * RUMH); g.fillStyle = '#8a5a4c'; g.fillRect(77, b - 3, 30, 3); g.fillStyle = '#5c3630'; g.fillRect(0, b, BREDD, 2); g.fillStyle = 'rgba(30,26,20,.26)'; g.fillRect(2, b + 2, BREDD, 5); } }
+    // receptionen
+    if(ser(20, 80)){ lagg(DISK.y + 1, () => bi(R.disk(lyx), DISK.x - 23, DISK.y - 28)); soffor(S.stolar()).forEach((q, i) => lagg(q.y - 6, () => bi(R.soffa(i), q.x - 10, q.y - 20)));
+      const vip = S.S.agt.receptionist; if(vip || S.S.rec) lagg(DISK.y - 6, () => this.figur({ hy: vip ? 3 : 0, fr: vip ? 4 : 1, hf: vip ? 1 : 2, kl: 0, roll: vip ? 'vip' : 'personal' }, DISK.x - 8, DISK.y - 10, 0, 0, S.vidDisk()?.lage === 'disk' ? 'jobb' : null, 3)); }
+    // du själv: vid stolen du hjälper, annars vid disken
+    const jag = S.duKo.find((k) => k.vem === 'du'); if(jag){ const q = plats(jag.rum, jag.pl), P = R.STATION[jag.rum]; lagg(q.y + (P.py || 40) + 1, () => this.figur(this.duUt, q.x + P.px, q.y + (P.py || 40), P.px < 18 ? 3 : 2, Math.floor(T * 6), 'jobb')); } else lagg(DISK.y - 5, () => this.figur(this.duUt, DISK.x + 10, DISK.y - 10, 0, 0, null, 1));
+    for(const k of S.kunder) this.kund(k, lagg, T);
+    F.sort((a, b) => a[0] - b[0]); for(const f of F) f[1]();
+    this.overlag(g, S, T, bi, dt);
+  }
+  figur(ut, x, y, rikt, steg, pose, nr = 0){ const b = Math.floor(this.t * 2.2 + nr * 1.7), and = !pose && !steg && b % 4 === 1 ? 1 : 0, bild = person(ut, rikt, steg % 4, pose, (this.t * .9 + nr * .77) % 3.1 < .12); this.g.drawImage(bild, Math.round(x) - MITT - 1, Math.round(y) - FOT + (and ? 1 : 0)); }
+  skugga(x, y, rx = 8){ const g = this.g; g.fillStyle = 'rgba(30,26,20,.24)'; g.fillRect(Math.round(x) - rx + 1, Math.round(y) - 1, rx * 2 - 2, 1); g.fillRect(Math.round(x) - rx, Math.round(y), rx * 2, 2); g.fillRect(Math.round(x) - rx + 1, Math.round(y) + 2, rx * 2 - 2, 1); }
+
+  rum(k, l, r, lagg, T){
+    const g = this.g, lyx = !!this.s.S.agt.lyx, guld = lyx || r.niva >= 20, ST = R.STATION[k];
+    if(r.dv) g.drawImage(R.dekor(r.dv), l.x + 26 + (k === 'sjo' ? 52 : 0), l.y + (k === 'sjo' ? 20 : 3)); if(r.dg){ const x = k === 'sjo' ? 80 : l.sida ? l.x - 3 : l.x + 55, y = l.y + (k === 'sjo' ? 90 : 42); lagg(y - 8, () => g.drawImage(R.dekor(r.dg), x, y - 25)); }
+    for(let i = 0; i < 4; i++){ if(!r.st[i]) continue; const q = plats(k, i), ny = this.nyI[k + i], dy = ny ? Math.max(0, 1 - ny.t * 4) * 16 : 0; if(ny){ ny.t += .016; if(ny.t > .6) delete this.nyI[k + i]; }
+      if(k !== 'pool' && k !== 'bastu' && k !== 'sjo') this.skugga(q.x + 18, q.y + 42, 12); lagg(q.y + 24, () => g.drawImage(R.station(k, 'bak', guld), q.x, q.y - dy)); if(ST.fram) lagg(q.y + 41.5, () => g.drawImage(R.station(k, 'fram', guld), q.x, q.y - dy));
+      if((k === 'bastu' || k === 'sjo') && Math.random() < .02) this.gnista(q.x + (k === 'bastu' ? 7 : 18), q.y + (k === 'bastu' ? 14 : 12), 'anga', 1);
+      if(k === 'pool'){ const f = Math.floor(T * 1.6 + i) % 4; lagg(q.y + 24.5, () => { g.fillStyle = '#e8fcff'; g.fillRect(q.x + 5 + f * 6, q.y + 20 + (f % 2) * 9, 5, 1); g.fillRect(q.x + 24 - f * 4, q.y + 35 - f, 4, 1); }); } }
+    // personalen: vid sin kund, annars vid väggen
+    this.s.arb.filter((a) => a.k === k).forEach((a, i) => { const c = a.kund, lediga = [0, 1, 2, 3].filter((j) => r.st[j]), pl = c ? c.pl : a.plats >= 0 && r.st[a.plats] ? a.plats : lediga[a.i % lediga.length], q = plats(k, pl), x = q.x + ST.px, y = q.y + (ST.py || 40); a.x = a.x == null ? x : a.x + (x - a.x) * .12; a.y = a.y == null ? y : a.y + (y - a.y) * .12; const gar = Math.hypot(x - a.x, y - a.y) > 2; lagg(a.y + .5, () => { this.skugga(a.x, a.y - 1, 7); this.figur({ hy: (a.i * 2 + RUM[k].niva) % 5, fr: [3, 6, 4, 9, 1, 8][(a.i + RUM[k].niva) % 6], hf: (a.i + RUM[k].niva * 3) % 4, kl: a.i + RUM[k].niva, roll: 'personal' }, a.x, a.y, ST.px < 18 ? 3 : 2, gar ? Math.floor(T * 8) : c ? Math.floor(T * 5) : 0, c && !gar ? 'jobb' : null, i); }); });
+  }
+  kund(k, lagg, T){
+    const p = this.kundPos(k), rorelse = k.vag.length > 0;
+    if(k.rum && (k.lage === 'vill' || k.lage === 'jobb')){ const q = plats(k.rum, k.pl), ST = R.STATION[k.rum], jobb = k.lage === 'jobb';
+      if(ST.ligg){ lagg(q.y + 39, () => this.g.drawImage(liggande(k.ut, jobb ? Math.floor(T * 2) % 2 : 0), q.x + 1, q.y + 17)); return; }
+      const pose = !jobb && VILA[k.rum] ? VILA[k.rum] : POSE[k.rum], dy = pose === 'bad' ? Math.round(Math.sin(T * 2 + k.nr)) : 0; const bild = person(k.ut, 0, 0, pose, (T + k.nr * .7) % 3 < .12); lagg(q.y + 40, () => this.g.drawImage(bild, q.x + ST.sx - MITT - 1, q.y + ST.sy - FOT + dy)); return; }
+    lagg(k.y, () => { if(!p.sitter) this.skugga(p.x, p.y - 1, 7); this.figur(k.ut, p.x, p.y, rorelse ? k.rikt : k.rikt, rorelse ? Math.floor(k.gick * 7 + k.nr) : 0, p.sitter ? 'sitt' : k.glad && k.lage === 'hem' && k.gick < .7 ? 'jubel' : null, k.nr); });
+  }
+
+  bubbla(x, y, ik, farg = '#fffaf4', puls = 0){
+    const g = this.g, b = Math.round(Math.sin(this.t * 5) * puls), X = Math.round(x) - 11, Y = Math.round(y) - 12 + b, K = '#4a2e30'; g.fillStyle = K; g.fillRect(X + 1, Y - 1, 20, 23); g.fillRect(X - 1, Y + 1, 24, 19); g.fillRect(X, Y, 22, 21); g.fillStyle = farg; g.fillRect(X + 1, Y, 20, 21); g.fillRect(X, Y + 1, 22, 19); g.fillStyle = 'rgba(90,40,40,.18)'; g.fillRect(X + 1, Y + 19, 20, 2); g.fillStyle = K; g.fillRect(X + 8, Y + 22, 6, 1); g.fillRect(X + 9, Y + 23, 4, 1); g.fillRect(X + 10, Y + 24, 2, 1); g.fillStyle = farg; g.fillRect(X + 9, Y + 21, 4, 1); g.fillRect(X + 10, Y + 22, 2, 1); g.drawImage(ikon(ik), X + 2, Y + 1);
+  }
+  text(s, x, y, farg = '#fff8ec', st = 11, just = 'center'){ const g = this.g; g.font = `${st}px Jersey`; g.textAlign = just; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 2.2; g.strokeStyle = '#3c2224'; g.strokeText(s, x, y); g.fillStyle = farg; g.fillText(s, x, y); }
+  skylt(x, y, w, h, f = '#a8645a'){ const g = this.g; g.fillStyle = '#3c2224'; g.fillRect(x + 1, y, w - 2, h); g.fillRect(x, y + 1, w, h - 2); g.fillStyle = f; g.fillRect(x + 1, y + 1, w - 2, h - 2); g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(x + 1, y + 1, w - 2, 1); g.fillStyle = 'rgba(40,16,16,.25)'; g.fillRect(x + 1, y + h - 2, w - 2, 1); }
+  overlag(g, S, T, bi, dt){
+    const y0 = this.cam - 10, y1 = this.cam + this.bh + 10, F = this.format;
+    // rummens skyltar, lås och priser
+    for(const k of RUMSID){ if(RUM[k].rad >= this.rader()) continue; const l = lada(k), r = S.S.rum[k]; if(l.y > y1 || l.y + RUMH < y0) continue; const cx = l.x + (k === 'sjo' ? 89 : 37);
+      if(S.byggt(k)){ const x = l.sida ? l.x + 74 - 31 : l.x + 1, y = l.y + 1; this.skylt(x, y, 30, 19, r.niva >= 20 ? '#c48a28' : r.niva >= 10 ? '#549c84' : '#a8645a'); bi(ikon(k), x, y); this.text(String(r.niva), x + 23, y + 10.5, '#fff8ec', 11); if(!S.max(k) && S.S.mynt >= S.prisUpp(k) && !this.stallning) bi(ikon('upp'), l.sida ? x - 13 : x + 27, y - 1 + Math.round(Math.sin(T * 4) * 1.4)); }
+      else if(r?.klar){ const kv = S.byggKvar(k) / 1000, tot = RUM[k].bygg || 1; this.skylt(cx - 30, l.y + 66, 60, 26); bi(ikon('klocka'), cx - 29, l.y + 68); this.text(this.tid(kv), cx + 8, l.y + 76, '#fff8ec', 11); g.fillStyle = '#3c2224'; g.fillRect(cx - 9, l.y + 83, 34, 5); g.fillStyle = '#7cc4a4'; g.fillRect(cx - 8, l.y + 84, Math.max(1, Math.round(32 * (1 - kv / tot))), 3); if(Math.random() < .03) this.gnista(cx + (Math.random() - .5) * 50, l.y + 90, 'damm', 2); }
+      else { const kan = S.S.niva >= RUM[k].niva, rad = S.S.mynt >= RUM[k].pris, b = kan && rad ? Math.round(Math.sin(T * 4)) : 0; g.globalAlpha = kan ? 1 : .8; bi(ikon(k), cx - 9, l.y + 34); g.globalAlpha = 1; if(kan){ this.skylt(cx - 27, l.y + 58 + b, 54, 20, rad ? '#549c84' : '#8c7068'); bi(ikon('mynt'), cx - 27, l.y + 59 + b); this.text(F(RUM[k].pris), cx + 8, l.y + 68.5 + b, '#fff8ec', 12); } else { this.skylt(cx - 24, l.y + 58, 48, 20, '#8c7068'); bi(ikon('las'), cx - 24, l.y + 59); this.text(this.nivaText(RUM[k].niva), cx + 9, l.y + 68.5, '#fff8ec', 11); } } }
+    // bubblor och staplar över kunderna
+    for(const k of S.kunder){ const p = this.kundPos(k); if(p.y < y0 || p.y - 40 > y1) continue; const h = k.rum === 'massage' ? 26 : 36;
+      if(k.spegel && k.lage !== 'hem') this.bubbla(p.x, p.y - h, 'spegel', '#ffd0d8', 1.6); else if(k.lage === 'disk') { if(!S.S.agt.receptionist) this.bubbla(p.x, p.y - h - 2, 'ringa', '#fffaf4', 1.6); }
+      else if(k.lage === 'vill' && !S.duKo.includes(k) && (!S.arb.some((a) => a.k === k.rum && !a.kund) || S.guidad)) this.bubbla(p.x, p.y - h, k.rum, '#fff0b8', 1.2); else if(k.lage === 'vantar' && !k.vag.length) bi(ikon(k.vill[0]), p.x - 9, p.y - h - 12);
+      else if(k.lage === 'jobb'){ const w = 20, x = Math.round(p.x) - 10, y = Math.round(p.y) - h - 1; g.fillStyle = '#3c2224'; g.fillRect(x - 1, y - 1, w + 2, 5); g.fillStyle = '#fff0dc'; g.fillRect(x, y, w, 3); g.fillStyle = k.stil === 2 ? '#e88a9a' : '#7cc4a4'; g.fillRect(x, y, Math.round(w * Math.min(1, k.t / k.tid)), 3);
+        if(Math.random() < .05) this.effekt(k, p); } }
+    // mynten på stationerna
+    for(const h of S.hogar){ const q = plats(h.k, h.i), hopp = Math.abs(Math.sin(Math.min(h.t * 5, 3.14) + (h.t > .7 ? T * 3 : 0))) * (h.t < .63 ? 12 : 3), x = q.x + 9, y = q.y + 11 - hopp; bi(ikon('mynt'), x - 5, y + 3); bi(ikon('mynt'), x + 5, y + 4); bi(ikon('mynt'), x, y - 1); this.text(F(h.n), x + 9, y + 24, '#fff0a0', 11); }
+    // lediga platser när något ställs ut
+    if(this.stallning){ const a = .55 + Math.sin(T * 5) * .25; for(const i of this.stallning.lediga){ const q = plats(this.stallning.k, i); g.globalAlpha = .75; bi(R.station(this.stallning.k, 'bak'), q.x, q.y); if(R.STATION[this.stallning.k].fram) bi(R.station(this.stallning.k, 'fram'), q.x, q.y); g.globalAlpha = a; g.fillStyle = '#fff0a0'; g.fillRect(q.x + 1, q.y + 8, 34, 2); g.fillRect(q.x + 1, q.y + 41, 34, 2); g.fillRect(q.x + 1, q.y + 8, 2, 35); g.fillRect(q.x + 33, q.y + 8, 2, 35); g.globalAlpha = 1; bi(ikon('plus'), q.x + 9, q.y + 14 + Math.round(Math.sin(T * 5))); } }
+    // gnistor
+    for(let i = this.gnistor.length - 1; i >= 0; i--){ const p = this.gnistor[i]; p.t += dt; if(p.t > p.liv){ this.gnistor.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; if(p.typ !== 'anga' && p.typ !== 'ring' && p.typ !== 'hjarta') p.vy += 120 * dt; const u = p.t / p.liv, x = Math.round(p.x), y = Math.round(p.y); g.globalAlpha = p.typ === 'anga' ? .6 * (1 - u) : u > .7 ? (1 - u) / .3 : 1;
+      if(p.typ === 'ring'){ const r = 3 + Math.round(u * 8); g.fillStyle = '#fff8ec'; for(let a = 0; a < 8; a++) g.fillRect(Math.round(p.x + Math.cos(a * .785) * r), Math.round(p.y + Math.sin(a * .785) * r), 1, 1); } else if(p.typ === 'anga'){ const r = 2 + Math.round(u * 3); g.fillStyle = '#fff8ec'; g.fillRect(x - r, y - 1, r * 2, 3); g.fillRect(x - r + 1, y - 2, r * 2 - 2, 5); } else if(p.typ === 'hjarta'){ g.fillStyle = '#e8604c'; g.fillRect(x - 2, y - 1, 2, 2); g.fillRect(x + 1, y - 1, 2, 2); g.fillRect(x - 2, y, 5, 1); g.fillRect(x - 1, y + 1, 3, 1); g.fillRect(x, y + 2, 1, 1); } else if(p.typ === 'damm'){ g.fillStyle = '#e8d8c4'; g.fillRect(x - 1, y - 1, 3, 3); } else if(p.typ === 'stjarna'){ g.fillStyle = '#fff0a0'; g.fillRect(x, y - 1, 1, 3); g.fillRect(x - 1, y, 3, 1); } else { g.fillStyle = p.farg || ['#e88a9a', '#7cc4a4', '#f6d050', '#fff8ec', '#a874d0'][p.i % 5]; g.fillRect(x, y, 2, p.typ === 'konfetti' ? 1 + (Math.floor(p.t * 12) % 2) : 2); } g.globalAlpha = 1; }
+    for(let i = this.lappar.length - 1; i >= 0; i--){ const l = this.lappar[i]; l.t += dt; if(l.t > 1.2){ this.lappar.splice(i, 1); continue; } g.globalAlpha = l.t > .8 ? (1.2 - l.t) / .4 : 1; this.text(l.text, l.x, l.y - Math.min(1, l.t * 2.5) * 14, l.farg, 13); g.globalAlpha = 1; }
+  }
+  // varje rum har sin egen rörelse
+  effekt(k, p){ const r = k.rum; if(r === 'klipp') this.gnista(p.x + 5, p.y - 22, 'har', 2, '#74401f'); else if(r === 'tvatt') this.gnista(p.x, p.y - 28, 'droppe', 2, '#8cd4ec'); else if(r === 'farg') this.gnista(p.x, p.y - 28, 'droppe', 1, ['#e27894', '#62b698', '#9874c8'][k.nr % 3]); else if(r === 'massage' || r === 'naglar' || r === 'bar') this.gnista(p.x, p.y - 24, 'hjarta', 1); else if(r === 'bastu' || r === 'sjo') this.gnista(p.x - 8, p.y - 20, 'anga', 2); else this.gnista(p.x, p.y - 24, 'stjarna', 1); }
+  narNy(k){ const l = lada(k); this.nyI[k] = { t: 0 }; for(let i = 0; i < 5; i++) this.gnista(l.x + 10 + i * 13, l.y + 60, 'konfetti', 9); this.gnista(l.x + 37, l.y + 80, 'damm', 14); }
+}
+export { DEKOR };

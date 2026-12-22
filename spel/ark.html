@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><style>body{margin:8px;background:#86c04a;font:12px sans-serif}canvas{image-rendering:pixelated;margin:3px;vertical-align:bottom}div{margin-bottom:6px}</style><script src=js/kit.js></script>
+<script type=module>
+import * as F from './js/folk.js'; import * as R from './js/rum.js'; import * as I from './js/ikon.js';
+const rad=()=>{const d=document.createElement('div');document.body.append(d);return d}, vis=(d,c,z=2)=>{const k=document.createElement('canvas');k.width=c.width*z;k.height=c.height*z;const g=k.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,k.width,k.height);d.append(k)};
+const Z=+(new URLSearchParams(location.search).get('z')||3); const q=new URLSearchParams(location.search).get('d')||'folk';
+if(q==='folk'){ for(let i=0;i<4;i++){const d=rad();F.FRISYRER.forEach((_,s)=>vis(d,F.person({hy:s%5,fr:s,hf:s%8,kl:s%8},i,i>1?1:0),Z));}
+ const d=rad();for(const p of ['sitt','mask','skum','folie','jubel','jobb','bad','handduk'])vis(d,F.person({hy:1,fr:2,hf:2,kl:1,roll:p==='bad'||p==='mask'?'rock':null},0,0,p),Z);
+ const e=rad();for(const r of ['personal','du','vip','rock']){vis(e,F.person({hy:1,fr:4,hf:0,kl:0,roll:r},0,0),Z);vis(e,F.person({hy:1,fr:3,hf:1,kl:1,roll:r},2,1,'jobb'),Z);} vis(e,F.liggande({hy:0,fr:2,hf:2}),Z);}
+if(q==='por'){const d=rad();F.FRISYRER.forEach((_,s)=>vis(d,F.portratt({hy:s%5,fr:s,hf:s%8,kl:s},s%3===2),Z));}
+if(q==='rum'){ const d=rad(); for(const k of ['klipp','tvatt','farg','naglar','smink','massage','bastu','hud','pool','bar','sjo']) { const c=document.createElement('canvas');c.width=R.RB;c.height=R.RH;const g=c.getContext('2d');g.drawImage(R.rumsbild(k,q.l),0,0);
+  const S=R.STATION[k];for(let i=0;i<3;i++){const x=1+(i%2)*36,y=R.VAGG-13+(i>>1)*40; g.drawImage(R.station(k,'bak'),x,y); const o={hy:i,fr:[2,5,8][i],hf:i+2,kl:i+3,roll:['bastu','massage','pool','hud','sjo'].includes(k)?'rock':null}; if(S.ligg)g.drawImage(F.liggande(o),x+1,y+18);else g.drawImage(F.person(o,0,0,{pool:'bad',sjo:'bad',hud:'mask',tvatt:'skum',farg:'folie',bastu:'handduk'}[k]||'sitt'),x+S.sx-F.MITT-1,y+S.sy-F.FOT);if(S.fram)g.drawImage(R.station(k,'fram'),x,y);
+  g.drawImage(F.person({hy:2,fr:4,hf:1,kl:i,roll:'personal'},2,i,'jobb'),x+S.px-F.MITT-1,y+(S.py||40)-F.FOT);} vis(d,c,Z);} vis(d,R.tomtrum(false),Z);vis(d,R.stallning(),Z);}
+if(q==='ikon'){const d=rad();I.IKONNAMN.forEach(k=>vis(d,I.ikon(k),Z));const e=rad();for(const k in I.RAMAR)vis(e,I.RAMAR[k](),Z);vis(e,I.markis(),Z);vis(e,I.hylla(),Z);for(const c of ['rosa','mint','gul','lila'])vis(e,I.burk(c),Z);
+ const f=rad();for(const k of 'monstera palm lampa rosor katt fontan guldpalm tavla hjartan klocka neon hylla guldspegel tarta baage duvor parasoll ananas surf gran lyktor krans korsbar tehylla solfjader'.split(' '))vis(f,R.dekor(k),Z);const g=rad();vis(g,R.disk(false),Z);vis(g,R.disk(true),Z);vis(g,R.soffa(0),Z);vis(g,R.soffa(1),Z);vis(g,R.receptionsbild(false,84),Z);vis(g,R.gata(195,80),Z)}
+document.title='klar';
+</script>

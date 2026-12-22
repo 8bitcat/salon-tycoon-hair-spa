@@ -1,20 +1,7 @@
-// Snabb skärmbild av spelet i iPhone-storlek: node tools/foto.cjs [namn] [js som körs först] [väntan ms]
-// Startar en liten server för spel/, öppnar sidan i Edge (Playwright), skriver ut konsolfel och sparar tools/foto/<namn>.png
-const fs = require('fs'), path = require('path'), http = require('http');
-const PW = require('D:/Qisy/QISYFrontend/QISYFrontend-1/node_modules/playwright');
-const ROT = path.join(__dirname, '..', 'spel'), UT = path.join(__dirname, 'foto');
-const [namn = 'start', js = '', vanta = '2500'] = process.argv.slice(2);
-const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.json': 'application/json', '.m4a': 'audio/mp4', '.ttf': 'font/ttf' };
-const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComponent(q.url.split('?')[0])); if(!f.startsWith(ROT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ s.writeHead(404); return s.end(); }
-  s.writeHead(200, { 'Content-Type': TYP[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); }).listen(0, '127.0.0.1', async () => {
-  fs.mkdirSync(UT, { recursive: true });
-  const b = process.env.WEBKIT ? await PW.webkit.launch() : await PW.chromium.launch({ channel: 'msedge' }), p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
-  const fel = []; p.on('pageerror', e => fel.push(String(e.stack || e))); p.on('console', m => { if(m.type() === 'error') fel.push(m.text()); });
-  await p.goto(`http://127.0.0.1:${srv.address().port}/index.html?notch=1&lang=${process.env.LANGX || 'sv'}&testkop=1`);
-  if(!process.env.BEHALL) { await p.evaluate(() => localStorage.clear()); await p.reload(); }
-  await p.waitForFunction(() => window.SPEL, null, { timeout: 20000 }).catch(() => fel.push('SPEL startade inte'));
-  if(js) await p.evaluate(js).catch(e => fel.push('js: ' + e.message));
-  await p.waitForTimeout(+vanta);
-  await p.screenshot({ path: path.join(UT, namn + '.png') });
-  console.log(fel.length ? 'FEL:\n' + fel.join('\n') : 'inga fel'); await b.close(); srv.close();
-});
+// node tools/foto.cjs <sida?query> <ut.png> [bredd] [höjd]  – fotar en sida i spel/ (ritark m.m.)
+const http = require('http'), fs = require('fs'), path = require('path'); const { chromium } = require('D:/Qisy/QISYFrontend/QISYFrontend-1/node_modules/playwright');
+const ROT = path.join(__dirname, '..', 'spel'), T = { '.html': 'text/html', '.js': 'text/javascript', '.ttf': 'font/ttf', '.json': 'application/json', '.png': 'image/png', '.m4a': 'audio/mp4' };
+const s = http.createServer((q, r) => { const f = path.join(ROT, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { if(e){ r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
+s.listen(0, async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: +(process.argv[4] || 1200), height: +(process.argv[5] || 800) } });
+  p.on('pageerror', e => console.log('FEL', String(e.stack).slice(0, 400))); p.on('console', m => m.type() !== 'log' && console.log(m.text().slice(0, 300)));
+  for(const par of process.argv[2].split(',')){ const [u, ut] = par.split('>'); await p.goto(`http://127.0.0.1:${s.address().port}/${u}`); await p.waitForTimeout(500); await p.screenshot({ path: ut || process.argv[3], fullPage: true }); } await b.close(); process.exit(0); });
