@@ -49,3 +49,18 @@ Kört med `node tools/testa.cjs` (riktiga tryck, 390×844, 430×932 och 375×667
 ## Apprapporten 22 dec 2026
 - Första rapporten för 1.0 bygge 1 är klar: https://kingensdator.taildec823.ts.net/rapport/salon-tycoon-hair-spa/ (42 förslag). Ingen kod är ändrad.
   Tempot, nivåerna och fri utbyggnad står som «Pågår redan», eftersom sessionen «Salongsspelets tempo och nivåer» gör dem.
+
+## Bygge 2 av 1.0: tempo, utbyggnad och nivåer (22 dec 2026)
+Carl: «spelet tar slut på 45 minuter … låt det ta lite tid att tjäna in pengarna … gör det möjligt att själv bygga ut salongen och att man har 10 nivåer att ta sig igenom».
+- **Tempo** (tools/sim.mjs, 3×8 min per dag utan köp): nivå 10 dag 19 efter 490 aktiva minuter (bygge 1: dag 6, 144 min). Med «Allt i spa» dag 16.
+  En timme i sträck ger nivå 3. Klippstudion är fullt uppgraderad efter 3 timmar i sträck (bygge 1: 19 min).
+- **Bygga ut:** salongen börjar med en rad. Rad 2–5 köps (nivå 2, 4, 6 och 8) och ger två tomma ytor var. Spelaren väljer vilket rum som ska
+  ligga var, och rum kan flyttas och byta plats gratis. Sjöbryggan ligger alltid vid vattnet och kräver fem rader.
+- **Nivåer:** varje nivå kräver glans och tre mål (två till nivå 2). Tryck på nivåspegeln eller stapeln för kartan «Din resa» med alla tio.
+- **Växling:** 30 diamanter ger 15 minuters inkomst (förut en timme). Köpens priser och innehåll är oförändrade.
+- **Gamla sparfiler** (v 1) räknas om: rummen och raderna finns kvar, och stapeln behåller sin andel av nivån.
+- **Kön** väntar ute på gatan när sofforna är fulla. VIP-erbjudandet visas bara när disken är flaskhalsen.
+- **Rättat fel från bygge 1:** tryck på en rumsskylt öppnade menyn och stängde den i samma tryck.
+- **Nya händelser:** niva_N, stjarna_N, rum_X, utbyggd_N, dia_byggtid, dia_vaxla.
+- **Prov:** 598 av 598 (15 språk). Likhet högst 25 %. `likhetskoll.py` måste få mappen `spel/`, annars läser den noll filer.
+- Butiksbilderna visar fortfarande bygge 1:s överkant. De görs om när bygge 2 går ut till alla.

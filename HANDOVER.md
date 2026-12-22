@@ -11,7 +11,7 @@ Koncept: `KONCEPT.md`. Alla val och K1–K27-kontrollen: `BESLUT.md`.
 - **Butiken:** 15 språk, 90 bilder, gratis, 174 länder (inte Kina).
 - **Första rapporten** är klar: https://kingensdator.taildec823.ts.net/rapport/salon-tycoon-hair-spa/ (byggs av
   `kontrolltorn/app/rapporter/_verktyg/salon/sida.py`). Vänta på Carls val innan förslagen byggs.
-- **Pågår:** sessionen «Salongsspelets tempo och nivåer» gör om ekonomin, nivåerna och utbyggnaden till bygge 2 av 1.0.
+- **Bygge 2 av 1.0** (tempo, utbyggnad, nivåkarta) är bara för TestFlight, se BESLUT.md. Går ut som 1.0.1 efter godkännandet.
 
 ## Nästa steg
 1. **När 1.0 är godkänd:** pusha och släpp ändringar som självuppdatering: `node tools/slapp.mjs 1.0.1 "Vad som är nytt"`.
@@ -23,7 +23,7 @@ Koncept: `KONCEPT.md`. Alla val och K1–K27-kontrollen: `BESLUT.md`.
 ## Så här gör man
 - **Bygga:** `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs ny --ko bygg …`, sedan `kor <jobb> -- wsl.exe -d Ubuntu -- bash
   /mnt/c/GamesProjects/salon-tycoon-hair-spa/ios-linux/bygg.sh salong <version>` (med `MSYS_NO_PATHCONV=1`).
-- **Prova:** `node tools/testa.cjs guide|kop|spela|lange|menyer [språk]`, `node tools/apa.cjs` (slumptryck),
+- **Prova:** `node tools/testa.cjs guide|kop|spela|utbygg|lange|menyer [språk]`, `node tools/apa.cjs` (slumptryck),
   `node tools/sim.mjs` (balans), `cd server && node test.mjs` (servern).
 - **Texter:** samma nycklar i alla 13 filer i `spel/js/i18n/`. `node tools/i18n-koll.mjs` ska ge 0 fel.
 - **Butiksbilder:** `node tools/storebilder.cjs alla` (eller `iap`), sedan `node asc/asc-app.mjs bilder`.
