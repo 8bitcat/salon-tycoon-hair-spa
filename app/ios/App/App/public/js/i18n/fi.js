@@ -322,5 +322,6 @@ export default {
  "Your journey": "Matkasi",
  "Goals for level {0}": "Tason {0} tavoitteet",
  "Goals for the next spa star": "Seuraavan kylpylätähden tavoitteet",
- "15 minutes of income": "15 minuutin tulot"
+ "15 minutes of income": "15 minuutin tulot",
+ "New room: {0}": "Uusi huone: {0}"
 };
