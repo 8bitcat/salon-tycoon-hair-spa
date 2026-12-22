@@ -14,8 +14,12 @@ APP="$REPO/app"
 UT="${UT:-$HOME/xt/$APPNAMN}"
 IOS="$APP/ios/App/App"
 MALL="$HAR/mall"
+# & i namnet: XML vill ha &amp;, och sed läser & i ersättningen som «hela träffen»
+NAMN_XML="$(printf '%s' "$NAMN" | sed -e 's/&/\\\&amp;/g')"
+# under ikonen får bara ett kort namn plats: allt före kolonet
+KORTNAMN="${NAMN_XML%%:*}"
 fyll() { sed -e "s/@VERSION@/$VERSION/g" -e "s/@BUILD@/$BUILD/g" -e "s/@BUNDLE@/$BUNDLE/g" -e "s/@APPNAMN@/$APPNAMN/g" \
-             -e "s/@NAMN@/$NAMN/g" -e "s/@SCHEMA@/$SCHEMA/g" "$1" | tr -d '\r'; }
+             -e "s/@NAMN@/$NAMN_XML/g" -e "s/@KORTNAMN@/$KORTNAMN/g" -e "s/@SCHEMA@/$SCHEMA/g" "$1" | tr -d '\r'; }
 
 [ -f "$IOS/public/index.html" ] || { echo "saknar $IOS/public – kör npx cap sync ios först"; exit 1; }
 grep -q "\"$BUNDLE\"" "$IOS/capacitor.config.json" || { echo "capacitor.config.json är inte $BUNDLE – kör npx cap sync ios"; exit 1; }

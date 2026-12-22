@@ -34,7 +34,7 @@
 		</dict>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>@NAMN@</string>
+	<string>@KORTNAMN@</string>
 	<key>CFBundleName</key>
 	<string>@APPNAMN@</string>
 	<key>CFBundleShortVersionString</key>
