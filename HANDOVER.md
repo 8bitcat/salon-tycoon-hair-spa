@@ -1,0 +1,30 @@
+# Salon Tycoon: Hair & Spa – överlämning (22 dec 2026)
+
+Bundle `io.eightbitcat.salontycoonhairspa`, Apple ID 6850642197, repo `8bitcat/salon-tycoon-hair-spa` (publikt, Pages =
+startsida, integritet, support och senare version.json). Server: Cloudflare Worker `salon` på https://salon.8bitcat.io.
+Koncept: `KONCEPT.md`. Alla val och K1–K27-kontrollen: `BESLUT.md`.
+
+## Läget nu
+<!-- LAGE -->
+
+## Nästa steg
+1. **När 1.0 är godkänd:** pusha och släpp ändringar som självuppdatering: `node tools/slapp.mjs 1.0.1 "Vad som är nytt"`.
+   Aldrig medan en version ligger hos App Review.
+2. **Vid avslag:** `node asc/asc-app.mjs inskick` visar skälet. Läs `D:\GamesProjects\APPLE-FEL.md`, rätta, bygg om,
+   `asc-app.mjs bygge` och sedan `skicka`. Be Apple om en skärminspelning: `.vscode/film.cjs` filmar spelet.
+3. **Medan 1.0 granskas:** nya ändringar byggs som nästa bygge av 1.0 till TestFlight. Rör inte inskicket.
+
+## Så här gör man
+- **Bygga:** `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs ny --ko bygg …`, sedan `kor <jobb> -- wsl.exe -d Ubuntu -- bash
+  /mnt/c/GamesProjects/salon-tycoon-hair-spa/ios-linux/bygg.sh salong <version>` (med `MSYS_NO_PATHCONV=1`).
+- **Prova:** `node tools/testa.cjs guide|kop|spela|lange|menyer [språk]`, `node tools/apa.cjs` (slumptryck),
+  `node tools/sim.mjs` (balans), `cd server && node test.mjs` (servern).
+- **Texter:** samma nycklar i alla 13 filer i `spel/js/i18n/`. `node tools/i18n-koll.mjs` ska ge 0 fel.
+- **Butiksbilder:** `node tools/storebilder.cjs alla` (eller `iap`), sedan `node asc/asc-app.mjs bilder`.
+- **Likhetskoll före varje inskick:** gränsen är 30 %, spelet låg på högst 26 % den 22 dec.
+
+## Fällor
+- **`&` i appnamnet:** `forbered.sh` gör om det till `&amp;` för Info.plist. Under ikonen står bara «Salon Tycoon».
+- **429 från Apple:** nyckeln delas av alla spel. Verktygen väntar och fortsätter själva, så döda dem inte.
+- **Redigera `spel/`, aldrig `app/www/`**, som är byggets kopia.
+- **Inte provat:** spelet på en riktig iPhone, ljuden med öronen och texterna av någon som har språken som modersmål.
