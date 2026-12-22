@@ -40,3 +40,8 @@ Kört med `node tools/testa.cjs` (riktiga tryck, 390×844, 430×932 och 375×667
 | Prisord i metadata, tredjepartsmaterial, extern hårdvara, ATT | ✓ inget |
 | Ikon och startbild är spelets egna, namnet på telefonen är «Salon Tycoon» | ✓ |
 | Ljudfiler med status 0 godtas (js/ljud.js) | ✓ i koden, inte lyssnat på telefon |
+
+## Inskicket 22 dec 2026
+- 1.0 bygge 1 skickades in 19:32 (8fca5f64), släpps när Apple godkänner, med alla sex köpen. inskickskoll 0 fel, likhet högst 26 %.
+- Namnet under ikonen är «Salon Tycoon», eftersom hela namnet inte får plats där.
+- Första apprapporten beställd i tornet.
