@@ -28,9 +28,8 @@ export function ljudStart(){
   fetch('audio/manifest.json').then(r => (r.ok || r.status === 0) ? r.json() : null).then(m => { MAN = m || {};
     for(const n of Object.keys(MAN.sfx || {})) buffert('sfx', n); if(onskad) musik(onskad, true); }).catch(() => { MAN = {}; });
 }
-const SYNT = { pling: [1568, 1568, 0.35, 'triangle'], mynt: [1200, 1800, 0.08, 'square'], kassa: [900, 1500, 0.14, 'square'], stad: [700, 300, 0.12, 'sine'],
-  kop: [880, 1320, 0.12, 'triangle'], klick: [600, 600, 0.03, 'square'], fanfar: [660, 1320, 0.5, 'triangle'], buss: [110, 90, 0.35, 'sawtooth'], oj: [400, 200, 0.2, 'sine'],
-  bygg: [220, 160, 0.08, 'square'], gava: [660, 1320, 0.25, 'triangle'], hjarta: [880, 1100, 0.12, 'sine'], dorr: [300, 260, 0.08, 'triangle'] };
+const SYNT = { klocka: [1568, 1560, .35, 'triangle'], dorr: [1320, 1760, .2, 'triangle'], pling: [1568, 1568, .3, 'triangle'], mynt: [1200, 1800, .08, 'square'], kassa: [900, 1500, .14, 'square'], kop: [880, 1320, .12, 'triangle'],
+  klick: [600, 600, .03, 'square'], fanfar: [660, 1320, .5, 'triangle'], oj: [400, 200, .2, 'sine'], bygg: [220, 160, .08, 'square'], gava: [660, 1320, .25, 'triangle'], avtack: [520, 1040, .4, 'triangle'], fniss: [900, 1200, .12, 'sine'], sax: [2400, 1800, .05, 'square'] };
 let sistLjud = {};
 export function ljud(namn){
   if(!AC || !INST.effekter) return;

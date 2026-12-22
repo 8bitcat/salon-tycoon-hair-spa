@@ -89,9 +89,9 @@ export class Scen {
     if(ser(0, slut)){ g.fillStyle = '#5c3630'; for(const x of [0, BREDD - 3]) g.fillRect(x, 0, 3, Math.min(slut, REC + 5 * RUMH)); g.fillStyle = '#b07c68'; for(const x of [1, BREDD - 2]) g.fillRect(x, 0, 1, Math.min(slut, REC + 5 * RUMH)); if(this.rader() < 6 || !0){ const b = Math.min(slut, REC + 5 * RUMH); g.fillStyle = '#8a5a4c'; g.fillRect(77, b - 3, 30, 3); g.fillStyle = '#5c3630'; g.fillRect(0, b, BREDD, 2); g.fillStyle = 'rgba(30,26,20,.26)'; g.fillRect(2, b + 2, BREDD, 5); } }
     // receptionen
     if(ser(20, 80)){ lagg(DISK.y + 1, () => bi(R.disk(lyx), DISK.x - 23, DISK.y - 28)); soffor(S.stolar()).forEach((q, i) => lagg(q.y - 6, () => bi(R.soffa(i), q.x - 10, q.y - 20)));
-      const vip = S.S.agt.receptionist; if(vip || S.S.rec) lagg(DISK.y - 6, () => this.figur({ hy: vip ? 3 : 0, fr: vip ? 4 : 1, hf: vip ? 1 : 2, kl: 0, roll: vip ? 'vip' : 'personal' }, DISK.x - 8, DISK.y - 10, 0, 0, S.vidDisk()?.lage === 'disk' ? 'jobb' : null, 3)); }
+      const vip = S.S.agt.receptionist; if(vip || S.S.rec) lagg(DISK.y - 6, () => this.figur({ hy: vip ? 3 : 0, fr: vip ? 4 : 1, hf: vip ? 1 : 2, kl: 0, roll: vip ? 'vip' : 'personal' }, DISK.x + 6, DISK.y - 12, 0, 0, S.vidDisk()?.lage === 'disk' ? 'jobb' : null, 3)); }
     // du själv: vid stolen du hjälper, annars vid disken
-    const jag = S.duKo.find((k) => k.vem === 'du'); if(jag){ const q = plats(jag.rum, jag.pl), P = R.STATION[jag.rum]; lagg(q.y + (P.py || 40) + 1, () => this.figur(this.duUt, q.x + P.px, q.y + (P.py || 40), P.px < 18 ? 3 : 2, Math.floor(T * 6), 'jobb')); } else lagg(DISK.y - 5, () => this.figur(this.duUt, DISK.x + 10, DISK.y - 10, 0, 0, null, 1));
+    const jag = S.duKo.find((k) => k.vem === 'du'); if(jag){ const q = plats(jag.rum, jag.pl), P = R.STATION[jag.rum]; lagg(q.y + (P.py || 40) + 1, () => this.figur(this.duUt, q.x + P.px, q.y + (P.py || 40), P.px < 18 ? 3 : 2, Math.floor(T * 6), 'jobb')); } else lagg(DISK.y - 5, () => this.figur(this.duUt, DISK.x - 12, DISK.y - 12, 0, 0, null, 1));
     for(const k of S.kunder) this.kund(k, lagg, T);
     F.sort((a, b) => a[0] - b[0]); for(const f of F) f[1]();
     this.overlag(g, S, T, bi, dt);
@@ -131,7 +131,7 @@ export class Scen {
       else { const kan = S.S.niva >= RUM[k].niva, rad = S.S.mynt >= RUM[k].pris, b = kan && rad ? Math.round(Math.sin(T * 4)) : 0; g.globalAlpha = kan ? 1 : .8; bi(ikon(k), cx - 9, l.y + 34); g.globalAlpha = 1; if(kan){ this.skylt(cx - 27, l.y + 58 + b, 54, 20, rad ? '#549c84' : '#8c7068'); bi(ikon('mynt'), cx - 27, l.y + 59 + b); this.text(F(RUM[k].pris), cx + 8, l.y + 68.5 + b, '#fff8ec', 12); } else { this.skylt(cx - 24, l.y + 58, 48, 20, '#8c7068'); bi(ikon('las'), cx - 24, l.y + 59); this.text(this.nivaText(RUM[k].niva), cx + 9, l.y + 68.5, '#fff8ec', 11); } } }
     // bubblor och staplar över kunderna
     for(const k of S.kunder){ const p = this.kundPos(k); if(p.y < y0 || p.y - 40 > y1) continue; const h = k.rum === 'massage' ? 26 : 36;
-      if(k.spegel && k.lage !== 'hem') this.bubbla(p.x, p.y - h, 'spegel', '#ffd0d8', 1.6); else if(k.lage === 'disk') { if(!S.S.agt.receptionist) this.bubbla(p.x, p.y - h - 2, 'ringa', '#fffaf4', 1.6); }
+      if(k.spegel && k.lage !== 'hem') this.bubbla(p.x, p.y - h, 'spegel', '#ffd0d8', 1.6); else if(k.lage === 'disk') { if(!S.S.agt.receptionist && (!S.S.rec || S.vidDisk() === k)) this.bubbla(p.x, p.y - h - 2, 'ringa', '#fffaf4', S.S.rec ? 0 : 1.6); }
       else if(k.lage === 'vill' && !S.duKo.includes(k) && (!S.arb.some((a) => a.k === k.rum && !a.kund) || S.guidad)) this.bubbla(p.x, p.y - h, k.rum, '#fff0b8', 1.2); else if(k.lage === 'vantar' && !k.vag.length) bi(ikon(k.vill[0]), p.x - 9, p.y - h - 12);
       else if(k.lage === 'jobb'){ const w = 20, x = Math.round(p.x) - 10, y = Math.round(p.y) - h - 1; g.fillStyle = '#3c2224'; g.fillRect(x - 1, y - 1, w + 2, 5); g.fillStyle = '#fff0dc'; g.fillRect(x, y, w, 3); g.fillStyle = k.stil === 2 ? '#e88a9a' : '#7cc4a4'; g.fillRect(x, y, Math.round(w * Math.min(1, k.t / k.tid)), 3);
         if(Math.random() < .05) this.effekt(k, p); } }

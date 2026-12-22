@@ -1,9 +1,6 @@
-# Lägger skärmbilder bredvid varandra: python tools/ark.py ut.png bild1.png bild2.png ...
+# python tools/ark.py ut.png kolumner bild1 bild2 …  – lägger skärmbilder bredvid varandra
 import sys
 from PIL import Image
-ut, filer = sys.argv[1], sys.argv[2:]
-ims = [Image.open(f).convert('RGB') for f in filer]
-w = 390; h = int(ims[0].height * w / ims[0].width)
-ark = Image.new('RGB', (w * len(ims) + 8 * (len(ims) - 1), h), (40, 40, 40))
-for i, im in enumerate(ims): ark.paste(im.resize((w, h), Image.LANCZOS), (i * (w + 8), 0))
-ark.save(ut)
+I=[Image.open(x).convert('RGB') for x in sys.argv[3:]]; n=int(sys.argv[2]); W=max(i.width for i in I); H=max(i.height for i in I); A=Image.new('RGB',(W*n,H*((len(I)+n-1)//n)))
+for i,x in enumerate(I): A.paste(x,(i%n*W,i//n*H))
+A.save(sys.argv[1])

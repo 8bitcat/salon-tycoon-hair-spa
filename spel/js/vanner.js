@@ -154,6 +154,10 @@ export const vanner = {
     } catch { return { ok: false, fel: 'nat' }; }
   },
 
+  // gåvor mellan kompisar: servern minns dem tills mottagaren öppnar salongen
+  async gava(kod) { const j = await anrop('POST', '/tack', { id: this.id(), kod: siffror(kod), guld: 120, klass: 'priest', namn: 'Salon' }); return j ? { ok: !!j.ok, fel: j.fel } : { ok: false, fel: 'nat' }; },
+  async hamtaGavor() { const j = await anrop('POST', '/tack/hamta', { id: this.id() }); return j && Array.isArray(j.fran) ? j.fran : []; },
+
   delaLank() { const k = this.kod(); return k ? `${SERVER}/v/${k}` : null; },
   kodUrLank(text) {
     const s = String(text ?? ''), m = s.match(/\/v\/(\d{6})(?!\d)/) || s.trim().match(/^(\d{3})[\s-]?(\d{3})$/);

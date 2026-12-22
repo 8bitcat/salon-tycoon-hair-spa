@@ -20,13 +20,12 @@ export const h = (n, f) => { try { st8()?.h(n, f); } catch { /* ok */ } };
 // Produkterna skapas i App Store Connect med asc/asc-iap.mjs (id io.eightbitcat.salontycoonhairspa.<nyckel>).
 // once = engångsköp (går att återställa), annars förbrukningsköp. usd = reservpris innan App Store svarat.
 export const PRODUKTER = {
-  premiar: { usd: '$19.99', kr: 199, once: true, namn: ['Premiere Palace Pass', 'Premiärpalatset'], text: ['Everything: Double Box Office, Red Carpet Decor, the Director\'s Vault and 500 golden tickets.', 'Allt: Dubbel biljettkassa, Röda mattan-dekor, Regissörens valv och 500 guldbiljetter.'], marke: ['Everything', 'Allt'] },
-  dubbelkassa: { usd: '$4.99', kr: 49, once: true, namn: ['Double Box Office', 'Dubbel biljettkassa'], text: ['Double income from the box office forever, and the safe holds twice as much.', 'Dubbla intäkter från kassan för alltid, och kassaskåpet rymmer dubbelt.'], marke: ['Most popular', 'Populärast'] },
-  valv: { usd: '$9.99', kr: 99, once: true, namn: ['Director\'s Vault', 'Regissörens valv'], text: ['Coins for a whole level, one free staff upgrade and all decor from levels 1–5.', 'Mynt för en hel nivå, en anställd på köpet och alla dekorer från nivå 1–5.'], marke: ['Best value', 'Bäst värde'] },
-  rodamattan: { usd: '$3.99', kr: 39, once: true, namn: ['Red Carpet Decor', 'Röda mattan-dekor'], text: ['Red carpet, golden ropes, spotlight and photo wall. +10 % stars.', 'Röd matta, guldrep, strålkastare och fotovägg. +10 % stjärnor.'] },
-  startpaket: { usd: '$1.99', kr: 19, once: true, namn: ['Premiere Pack', 'Premiärpaketet'], text: ['15,000 coins, 50 golden tickets, a golden popcorn machine and the poster «First Premiere».', '15 000 mynt, 50 guldbiljetter, en guldpopcornmaskin och affischen «Första premiären».'], marke: ['Welcome offer', 'Välkomsterbjudande'] },
-  biljettsack: { usd: '$2.99', kr: 29, namn: ['Ticket Sack', 'Biljettsäck'], text: ['Coins worth about two hours of income.', 'Mynt som motsvarar ungefär två timmars intäkter.'] },
-  popcorn: { usd: '$0.99', kr: 10, namn: ['Popcorn Bucket', 'Popcornhink'], text: ['40 golden tickets for decor and for swapping into coins.', '40 guldbiljetter till dekor och till att växla mot mynt.'] },
+  allt: { usd: '$24.99', kr: 249, once: true, ikon: 'sjo', namn: ['The Whole Spa', 'Allt i spa'], text: ['VIP receptionist, luxury furniture, 5,000 diamonds and double coins forever.', 'VIP-receptionist, lyxmöbler, 5 000 diamanter och dubbla mynt för alltid.'], marke: ['Everything', 'Allt'] },
+  startpaket: { usd: '$2.99', kr: 29, once: true, ikon: 'gava', namn: ['Starter Pack', 'Startpaket'], text: ['500 diamonds, a golden palm and double coins for 2 hours.', '500 diamanter, en guldpalm och dubbla mynt i 2 timmar.'], marke: ['Only once', 'Bara en gång'] },
+  receptionist: { usd: '$4.99', kr: 49, once: true, ikon: 'vip', namn: ['VIP Receptionist', 'VIP-receptionist'], text: ['Checks in every guest at once. The till holds 12 hours.', 'Checkar in alla kunder direkt. Kassan rymmer 12 timmar.'] },
+  lyx: { usd: '$5.99', kr: 59, once: true, ikon: 'lyx', namn: ['Luxury Furniture', 'Lyxmöbler'], text: ['Marble, golden mirrors and 20% more pay in every room.', 'Marmor, guldspeglar och 20 % mer betalt i alla rum.'] },
+  kista: { usd: '$9.99', kr: 99, ikon: 'dia', namn: ['Diamond Chest', 'Diamantkista'], text: ['3,000 diamonds.', '3 000 diamanter.'], marke: ['Best value', 'Bäst värde'] },
+  pase: { usd: '$0.99', kr: 10, ikon: 'dia', namn: ['Diamond Pouch', 'Diamantpåse'], text: ['200 diamonds.', '200 diamanter.'] },
 };
 const PFX = BUNDLE + '.';
 const TESTKOP = Q.has('testkop');
@@ -102,6 +101,8 @@ export function gladtOgonblick(varfor, speldagar){
   try { localStorage.setItem(RK, JSON.stringify(s)); } catch { /* ok */ }
   return !!ok;
 }
+// en gåva till en kompis: 120 = tio minuters inkomst hos mottagaren
+export const skickaGava = (kod) => vanner.gava(kod);
 export function betygKnapp(){ try { st8()?.betyg('knapp'); } catch { /* ok */ } oppna(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`); }
 
 // ---------- länkar, «Fler spel» och delning ----------
@@ -136,13 +137,13 @@ export function flerIkon(a, px = 22){
 export function oppnaSpel(a){ try { st8()?.flerSpel(String(a.namn || a.id).toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 30)); } catch { /* ok */ } oppna(a.url || storeUrl(a.id)); }
 export function dela(){
   const kod = vanner.kod();
-  const text = L(['Build a little corner cinema into a premiere palace with me in Salon Tycoon: Hair & Spa!', 'Bygg en liten kvartersbio till ett premiärpalats med mig i Salon Tycoon: Hair & Spa!']) + (kod ? ' ' + L(['My friend code: {0}', 'Min kompiskod: {0}'], kod) : '');
+  const text = L(['Come and see my salon! Build your own in Salon Tycoon: Hair & Spa.', 'Kom och titta på min salong! Bygg en egen i Salon Tycoon: Hair & Spa.']) + (kod ? ' ' + L(['My friend code: {0}', 'Min kompiskod: {0}'], kod) : '');
   if(window.flerspel8) return window.flerspel8.dela({ id: APP_STORE_ID, titel: 'Salon Tycoon: Hair & Spa', text });
   return Promise.resolve('avbruten');
 }
 
 // ---------- notiser ----------
-// Lokala, schemalagda när appen går i bakgrunden: kassaskåpet är fullt, kvällens premiär kl. 18, dagens gåva och en
+// Lokala, schemalagda när appen går i bakgrunden: kassan är full, rummet är klart att invigas, dagens gåva och en
 // påminnelse efter 3 och 7 dagar. Högst 2 per dag, aldrig 21–08, inget efter 14 dagar. Push-koden skickas till vår server.
 const NK = 'salontycoon.notis';
 const TESTN = Q.has('testnotis');
@@ -150,20 +151,19 @@ const LN = () => plug('LocalNotifications') || (TESTN ? { checkPermissions: asyn
 const PN = () => plug('PushNotifications');
 const N = (() => { try { return { fragad: false, token: '', ...JSON.parse(localStorage.getItem(NK) || '{}') }; } catch { return { fragad: false, token: '' }; } })();
 const sparaN = () => { try { localStorage.setItem(NK, JSON.stringify(N)); } catch { /* ok */ } };
-const IDS = { kassa: 601, premiar: 602, gava: 603, tre: 604, sju: 605, premiar2: 606 };
+const IDS = { kassa: 601, bygge: 602, gava: 603, tre: 604, sju: 605 };
 const tillat = (ms) => { const d = new Date(ms); if(d.getHours() >= 21){ d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); } else if(d.getHours() < 8) d.setHours(9, 0, 0, 0); return d.getTime(); };
 const kl = (dagar, t, m = 0) => { const d = new Date(); d.setDate(d.getDate() + dagar); d.setHours(t, m, 0, 0); return d.getTime(); };
 let lage = () => ({});
-// lage() → { kassaFull: ms|null, kassaSumma: text, premiar: kvällens (eller morgondagens) film }
+// lage() → { kassaFull: ms|null, kassaSumma: text, bygge: { t, namn } | null }
 export function notisPlan(t = Date.now()){
-  const s = lage(), ut = [], idagKvar = new Date(t).getHours() < 18;
-  if(s.kassaFull && s.kassaFull > t + 30 * 60e3) ut.push({ id: IDS.kassa, prio: 1, t: s.kassaFull, body: L(['The safe is full – {0} coins are waiting at the box office.', 'Kassaskåpet är fullt – {0} mynt väntar i biljettkassan.'], s.kassaSumma || '') });
-  ut.push({ id: IDS.premiar, prio: 0, t: kl(idagKvar ? 0 : 1, 18, 0), body: s.premiar ? L(['Tonight\'s premiere starts at 18: {0}. The audience is already queueing!', 'Kvällens premiär börjar kl. 18: {0}. Publiken köar redan!'], s.premiar) : L(['Tonight\'s premiere starts at 18 – the audience is already queueing.', 'Kvällens premiär börjar kl. 18 – publiken köar redan.']) });
-  ut.push({ id: IDS.premiar2, prio: 2, t: kl(idagKvar ? 1 : 2, 18, 0), body: L(['Tonight\'s premiere starts at 18 – the audience is already queueing.', 'Kvällens premiär börjar kl. 18 – publiken köar redan.']) });
-  ut.push({ id: IDS.gava, prio: 2, t: kl(1, 12, 5), body: L(['Your daily gift is waiting in the lobby. Keep the streak going!', 'Dagens gåva väntar i lobbyn. Håll igång sviten!']) });
+  const s = lage(), ut = [];
+  if(s.bygge && s.bygge.t > t + 60e3) ut.push({ id: IDS.bygge, prio: 0, t: s.bygge.t, body: L(['{0} is ready for its grand opening!', '{0} är klart att invigas!'], s.bygge.namn) });
+  if(s.kassaFull && s.kassaFull > t + 30 * 60e3) ut.push({ id: IDS.kassa, prio: 1, t: s.kassaFull, body: L(['The till is full – {0} coins are waiting in the salon.', 'Kassan är full – {0} mynt väntar i salongen.'], s.kassaSumma || '') });
+  ut.push({ id: IDS.gava, prio: 2, t: kl(1, 12, 5), body: L(['Today\'s gift is waiting at the reception desk.', 'Dagens gåva väntar vid receptionen.']) });
   const server = !!(N.token && !N.av);
-  if(!server) ut.push({ id: IDS.tre, prio: 2, t: kl(3, 17, 30), body: L(['The popcorn is getting cold! Your audience misses you.', 'Popcornen kallnar! Publiken saknar dig.']) });
-  if(!server) ut.push({ id: IDS.sju, prio: 2, t: kl(7, 17, 30), body: L(['A week without a film? The projector is warm and the seats are waiting.', 'En vecka utan film? Projektorn är varm och stolarna väntar.']) });
+  if(!server) ut.push({ id: IDS.tre, prio: 2, t: kl(3, 17, 30), body: L(['Your guests are asking for you. The mirror is polished!', 'Kunderna frågar efter dig. Spegeln är putsad!']) });
+  if(!server) ut.push({ id: IDS.sju, prio: 2, t: kl(7, 17, 30), body: L(['A whole week! Come and see how everyone\'s hair has grown.', 'En hel vecka! Kom och se hur allas hår har vuxit.']) });
   for(const n of ut){ n.t = tillat(n.t); n.title = 'Salon Tycoon'; }
   const perDag = new Map(), beh = [];
   for(const n of ut.sort((a, b) => a.prio - b.prio)){ const d = new Date(n.t).toDateString(), c = perDag.get(d) || 0; if(c < 2){ perDag.set(d, c + 1); beh.push(n); } }
@@ -178,8 +178,8 @@ async function schemalagg(){
 }
 let serverInfo = () => ({});
 // «jag är här» till salon.8bitcat.io: språk, pushkod (null = notiser av), nivå och svit. Servern skickar
-// kom tillbaka-push efter 3/7/14 dagar och «din kompis driver sin bio just nu» till kompisarna. Kastar aldrig.
-// Dagens resultat: stjarnor = antal biljetter sålda i dag (0–99, höjs under dagen), rang = biografens nivå.
+// kom tillbaka-push efter 3/7/14 dagar och «din kompis driver sin salong just nu» till kompisarna. Kastar aldrig.
+// Dagens resultat: stjarnor = nöjda kunder i dag (0–99, höjs under dagen), rang = salongens nivå.
 let senastDag = '';
 export function tillServern(){
   try {

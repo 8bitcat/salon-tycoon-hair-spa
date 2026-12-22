@@ -113,10 +113,12 @@ export class Salong {
   steg(dt){
     this.t += dt; const S = this.S, nu = this.nu();
     for(const k of RUMSID){ const r = S.rum[k]; if(r?.klar && r.klar <= nu){ delete r.klar; r.pers = Math.max(r.pers, 1); this.byggOm(); this.sag('invigt', k); } }
-    if(!this.guidad){ this.nasta -= dt; if(this.nasta <= 0){ this.nasta = this.intervall() * (.7 + this.r() * .6); if(this.ute().length < 6 && this.kunder.length < 26) this.nyKund(); } }
+    if(!this.guidad){ this.nasta -= dt; if(this.nasta <= 0){ this.nasta = this.intervall() * (.7 + this.r() * .6); if(this.ute().length < 6 && this.kunder.length < 42) this.nyKund(); } }
     // framme vid disken?
-    if(!this.vidDisk()){ const k = this.ute()[0]; if(k && !k.vag.length){ k.lage = 'tilldisk'; this.ga(k, [DORR.x, -4], [DORR.x, 38], [DISK.x + 14, DISK.y + 10]); this.kosta(); this.sag('dorr'); } }
-    const v = this.vidDisk(); if(v?.lage === 'disk' && (S.rec || S.agt.receptionist)){ this.recT += dt; if(this.recT > (S.agt.receptionist ? .5 : 2.6)){ this.recT = 0; this.incheckning(v, false); } } else this.recT = 0;
+    // med receptionist släpps flera in samtidigt, annars en i taget
+    const rec = S.rec || S.agt.receptionist, inne = this.kunder.filter((k) => k.lage === 'disk' || k.lage === 'tilldisk'); this.dorrT = (this.dorrT || 0) - dt;
+    if(inne.length < (rec ? 4 : 1) && this.dorrT <= 0){ const k = this.ute()[0]; if(k && !k.vag.length){ this.dorrT = rec ? .8 : 0; k.lage = 'tilldisk'; const n = rec ? [0, 1, 2, 3].find((i) => !inne.some((c) => c.dp === i)) : 0; k.dp = n; this.ga(k, [DORR.x, -4], [DORR.x, 38], [DISK.x + 14 + (n % 2) * 13, DISK.y + 10 - (n >> 1) * 9 + n % 2 * 3]); this.kosta(); this.sag('dorr'); } }
+    const v = this.kunder.find((k) => k.lage === 'disk'); if(v && rec){ this.recT += dt; if(this.recT > (S.agt.receptionist ? .4 : 1.7)){ this.recT = 0; this.incheckning(v, false); } } else this.recT = 0;
     for(const k of [...this.kunder]){
       if(k.vag.length){ let kvar = FART * (k.lage === 'hem' ? 1.15 : 1) * dt; while(kvar > 0 && k.vag.length){ const [tx, ty] = k.vag[0], dx = tx - k.x, dy = ty - k.y, d = Math.hypot(dx, dy); if(d <= kvar){ k.x = tx; k.y = ty; k.vag.shift(); kvar -= d; } else { k.x += dx / d * kvar; k.y += dy / d * kvar; k.rikt = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 2 : 3) : dy < 0 ? 1 : 0; kvar = 0; } } k.gick += dt; if(k.vag.length) continue; k.rikt = 0; k.gick = 0; }
       if(k.lage === 'tilldisk'){ k.lage = 'disk'; k.rikt = 1; this.sag('vidDisk', k); }
