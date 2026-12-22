@@ -64,3 +64,11 @@ Carl: «spelet tar slut på 45 minuter … låt det ta lite tid att tjäna in pe
 - **Nya händelser:** niva_N, stjarna_N, rum_X, utbyggd_N, dia_byggtid, dia_vaxla.
 - **Prov:** 598 av 598 (15 språk). Likhet högst 25 %. `likhetskoll.py` måste få mappen `spel/`, annars läser den noll filer.
 - Butiksbilderna visar fortfarande bygge 1:s överkant. De görs om när bygge 2 går ut till alla.
+
+## Bygge 3 av 1.0: egen genomspelning av bygge 2 (22 dec 2026)
+Carl: «du kan också spela det och göra en review på det du själv byggt». Spelat med riktiga tryck från guiden och på nivå 2, 4, 6 och 9.
+- **Tomma stolar trots kö:** kunderna valde samma rum och disken släppte in 35 i minuten. Nu väljer de helst lediga rum, byter ordning när ett rum är
+  fullt, och receptionisten blir snabbare för varje rad. Upptagna stolar (tools/belaggning.mjs): nivå 5 31 → 52 %, nivå 10 23 → 38 %.
+- **Tempot** är omräknat: nivå 10 dag 18 (463 aktiva min), med «Allt i spa» dag 16. Gränserna för nivå 8–10 är höjda.
+- **Stapeln** visar nästa mål i klartext när glansen är full. **Målen** i «Din resa» går att trycka på och leder dit de görs.
+- **Beskedsrutan** göms när en meny öppnas. Kartan säger «Nytt rum: X». «är öppet» är ändrat till «har öppnat».

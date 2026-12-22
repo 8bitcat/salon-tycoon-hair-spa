@@ -322,5 +322,6 @@ export default {
  "Your journey": "Tu camino",
  "Goals for level {0}": "Objetivos del nivel {0}",
  "Goals for the next spa star": "Objetivos de la próxima estrella",
- "15 minutes of income": "15 minutos de ingresos"
+ "15 minutes of income": "15 minutos de ingresos",
+ "New room: {0}": "Sala nueva: {0}"
 };
