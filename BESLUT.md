@@ -72,3 +72,22 @@ Carl: «du kan också spela det och göra en review på det du själv byggt». S
 - **Tempot** är omräknat: nivå 10 dag 18 (463 aktiva min), med «Allt i spa» dag 16. Gränserna för nivå 8–10 är höjda.
 - **Stapeln** visar nästa mål i klartext när glansen är full. **Målen** i «Din resa» går att trycka på och leder dit de görs.
 - **Beskedsrutan** göms när en meny öppnas. Kartan säger «Nytt rum: X». «är öppet» är ändrat till «har öppnat».
+
+## Bygge 4 av 1.0: alla rapportens förslag (22 dec 2026)
+Carl: «allt ska göras». 39 av 42 är byggda. p5, p6 och p7 väntar på att 1.0 godkänns (sist här).
+- **Kön, läsbarhet och återkoppling (u1–u8, m1–m5, a1–a9, n1):** kön syns, burkar och Gåva täcker inget, nästa steg och tid kvar står i klartext,
+  glansen flyger till stapeln, rummen byter möbler per nivå, byggare arbetar och ny nivå firas med fest.
+- **Nivåmålen (s1)** är saker man gör, till exempel rätt frisyr vid spegeln. De räknas som `prov` i data.js.
+- **Stamkunder (s2):** 12 stycken med fyra repliker var. Femte besöket ger foto på väggen och 25 diamanter (mitt val, rapporten sa bara «gåva»).
+- **Särskilda kunder (s3):** brud, barn, stjärna och regnvåt kund. **Reaktioner, kväll och spring (n2–n4)** är med.
+- **Spegelstunden (s4)** har tre steg: frisyr, färg och smink. **Personal (s5)** är snabb, rolig eller noga. **Lördagsrusning (s6)** tar 90 s.
+- **Egen stil (s7)** och **dela före och efter (s8)**. Bilden görs i telefonen och skickas bara när spelaren delar den.
+- **Salong två vid stranden (s9):** rapporten föreslog att vänta. Den är byggd nu, eftersom Carl vill ha allt. Egen sparfil, diamanter och köp delas.
+- **Diamanter (p2):** tre möbelserier (150, 250 och 400) och kläder (0–300). Inga frisyrer för diamanter, eftersom de styr om kunden blir nöjd.
+- **Mätning (p1), VIP när kön är full (p3) och lyxprov i 24 timmar (p4)** är med.
+- **Temapaketet (p5):** $1.99, förbrukningsköp. Kortet visas bara när App Store svarar med ett pris. Skickas in med versionen efter 1.0.
+- **Butiksbild (p6) och händelsen Bröllopsveckan (p7)** kräver en godkänd app.
+- **Tempot** (tools/sim.mjs): nivå 10 dag 17 efter 472 aktiva minuter (bygge 3: dag 18, 463 min).
+- **Rättat under bygget:** kunder som väntade på varandras stolar kunde låsa salongen. Provet `tools/lasning.mjs` låser 0 av 120 slumpade salonger.
+- **Prov:** menyer på 15 språk, guide, spela, utbygg, lange, kop, gaster och strand är godkända. i18n-koll 0 fel. Likhet högst 7 %.
+  `tools/apa.cjs` (slumptryck) kraschade en gång av fyra utan att felet fångades. De tre andra körningarna gav inga fel.

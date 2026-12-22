@@ -9,9 +9,9 @@ Koncept: `KONCEPT.md`. Alla val och K1–K27-kontrollen: `BESLUT.md`.
   AFTER_APPROVAL, med alla sex köpen. **Koppla inte om bygget och dra inte tillbaka inskicket.**
 - **TestFlight:** bygge 2 VALID, IN_BETA_TESTING, Carl INSTALLED (22 dec 20:05). inskickskoll 0 fel, 1 varning (spelet fanns inte i applistan).
 - **Butiken:** 15 språk, 90 bilder, gratis, 174 länder (inte Kina).
-- **Första rapporten** är klar: https://kingensdator.taildec823.ts.net/rapport/salon-tycoon-hair-spa/ (byggs av
-  `kontrolltorn/app/rapporter/_verktyg/salon/sida.py`). Vänta på Carls val innan förslagen byggs.
-- **Bygge 2 av 1.0** (tempo, utbyggnad, nivåkarta) är bara för TestFlight, se BESLUT.md. Går ut som 1.0.1 efter godkännandet.
+- **Första rapporten** (42 förslag): 39 är byggda i bygge 4, se BESLUT.md. Kvar: p5 (köpet `tema`), p6 (PPO-test) och p7 (App Store-händelse),
+  som alla kräver att 1.0 är godkänd.
+- **Bygge 4 av 1.0** är bara för TestFlight och går ut som 1.0.1 efter godkännandet.
 
 ## Nästa steg
 1. **När 1.0 är godkänd:** pusha och släpp ändringar som självuppdatering: `node tools/slapp.mjs 1.0.1 "Vad som är nytt"`.
@@ -20,10 +20,13 @@ Koncept: `KONCEPT.md`. Alla val och K1–K27-kontrollen: `BESLUT.md`.
    `asc-app.mjs bygge` och sedan `skicka`. Be Apple om en skärminspelning: `.vscode/film.cjs` filmar spelet.
 3. **Medan 1.0 granskas:** nya ändringar byggs som nästa bygge av 1.0 till TestFlight. Rör inte inskicket.
 
+4. **Efter godkännandet:** skicka `tema` i samma reviewSubmission som nästa version (köpet finns i App Store Connect, bild `granskning-tema.jpg`),
+   starta PPO-testet med spegelstunden först och lägg upp Bröllopsveckan som händelse. Gör om butiksbilderna.
+
 ## Så här gör man
 - **Bygga:** `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs ny --ko bygg …`, sedan `kor <jobb> -- wsl.exe -d Ubuntu -- bash
   /mnt/c/GamesProjects/salon-tycoon-hair-spa/ios-linux/bygg.sh salong <version>` (med `MSYS_NO_PATHCONV=1`).
-- **Prova:** `node tools/testa.cjs guide|kop|spela|utbygg|lange|menyer [språk]`, `node tools/apa.cjs` (slumptryck),
+- **Prova:** `node tools/testa.cjs guide|kop|spela|utbygg|lange|gaster|strand|menyer [språk]`, `node tools/apa.cjs` (slumptryck), `node tools/lasning.mjs` (låsta salonger),
   `node tools/sim.mjs` (balans), `cd server && node test.mjs` (servern).
 - **Texter:** samma nycklar i alla 13 filer i `spel/js/i18n/`. `node tools/i18n-koll.mjs` ska ge 0 fel.
 - **Butiksbilder:** `node tools/storebilder.cjs alla` (eller `iap`), sedan `node asc/asc-app.mjs bilder`.

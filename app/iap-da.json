@@ -1,8 +1,30 @@
 {
-  "pase": ["Diamantpose", "200 diamanter til din salon"],
-  "startpaket": ["Startpakke", "500 diamanter, guldpalme, dobb. mønter i 2 t."],
-  "receptionist": ["VIP-receptionist", "Tjekker alle kunder ind straks, for altid"],
-  "lyx": ["Luksusmøbler", "Marmor, guldspejle og 20 % mere i betaling"],
-  "kista": ["Diamantkiste", "3.000 diamanter til din salon"],
-  "allt": ["Hele spaet", "Alt, dobbelte mønter og 5.000 diamanter"]
+  "pase": [
+    "Diamantpose",
+    "200 diamanter til din salon"
+  ],
+  "startpaket": [
+    "Startpakke",
+    "500 diamanter, guldpalme, dobb. mønter i 2 t."
+  ],
+  "receptionist": [
+    "VIP-receptionist",
+    "Tjekker alle kunder ind straks, for altid"
+  ],
+  "lyx": [
+    "Luksusmøbler",
+    "Marmor, guldspejle og 20 % mere i betaling"
+  ],
+  "kista": [
+    "Diamantkiste",
+    "3.000 diamanter til din salon"
+  ],
+  "allt": [
+    "Hele spaet",
+    "Alt, dobbelte mønter og 5.000 diamanter"
+  ],
+  "tema": [
+    "Temapakke",
+    "3 stk. pynt, hatte og 300 diamanter"
+  ]
 }

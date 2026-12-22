@@ -1,26 +1,30 @@
 {
- "pase": [
-  "Borsa di diamanti",
-  "200 diamanti per il tuo salone"
- ],
- "startpaket": [
-  "Pacchetto base",
-  "500 diamanti, palma e monete x2 per 2 ore"
- ],
- "receptionist": [
-  "Receptionist VIP",
-  "Accoglie subito tutti i clienti, per sempre"
- ],
- "lyx": [
-  "Arredi di lusso",
-  "Marmo, specchi dorati e +20% di guadagno"
- ],
- "kista": [
-  "Forziere di diamanti",
-  "3.000 diamanti per il tuo salone"
- ],
- "allt": [
-  "Tutta la spa",
-  "Tutto, monete doppie e 5.000 diamanti"
- ]
+  "pase": [
+    "Borsa di diamanti",
+    "200 diamanti per il tuo salone"
+  ],
+  "startpaket": [
+    "Pacchetto base",
+    "500 diamanti, palma e monete x2 per 2 ore"
+  ],
+  "receptionist": [
+    "Receptionist VIP",
+    "Accoglie subito tutti i clienti, per sempre"
+  ],
+  "lyx": [
+    "Arredi di lusso",
+    "Marmo, specchi dorati e +20% di guadagno"
+  ],
+  "kista": [
+    "Forziere di diamanti",
+    "3.000 diamanti per il tuo salone"
+  ],
+  "allt": [
+    "Tutta la spa",
+    "Tutto, monete doppie e 5.000 diamanti"
+  ],
+  "tema": [
+    "Pacchetto tema",
+    "3 decorazioni, cappelli e 300 diamanti"
+  ]
 }

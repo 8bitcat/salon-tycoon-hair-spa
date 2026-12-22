@@ -1,8 +1,30 @@
 {
- "pase": ["Diamantbuidel","200 diamanten voor je salon"],
- "startpaket": ["Starterspakket","500 diamanten, gouden palm, 2 uur munten x2"],
- "receptionist": ["VIP-receptionist","Checkt alle klanten direct in, voor altijd"],
- "lyx": ["Luxe meubels","Marmer, gouden spiegels, 20% meer inkomsten"],
- "kista": ["Diamantkist","3.000 diamanten voor je salon"],
- "allt": ["De hele spa","Alle upgrades, munten x2, 5.000 diamanten"]
+  "pase": [
+    "Diamantbuidel",
+    "200 diamanten voor je salon"
+  ],
+  "startpaket": [
+    "Starterspakket",
+    "500 diamanten, gouden palm, 2 uur munten x2"
+  ],
+  "receptionist": [
+    "VIP-receptionist",
+    "Checkt alle klanten direct in, voor altijd"
+  ],
+  "lyx": [
+    "Luxe meubels",
+    "Marmer, gouden spiegels, 20% meer inkomsten"
+  ],
+  "kista": [
+    "Diamantkist",
+    "3.000 diamanten voor je salon"
+  ],
+  "allt": [
+    "De hele spa",
+    "Alle upgrades, munten x2, 5.000 diamanten"
+  ],
+  "tema": [
+    "Themapakket",
+    "3 decoraties, hoedjes en 300 diamanten"
+  ]
 }

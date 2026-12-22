@@ -2,7 +2,7 @@
 // PRODUKTER = spelets butik (spel/js/plattform.js PRODUKTER, samma nycklar och priser; inga slumplådor). Kör `allt`. Nyckelfilen läses bara här för att signera anropen –
 // den skrivs aldrig ut. Verktyget skickar aldrig in något (köpen följer med 1.0 i samma reviewSubmission: node asc/asc-app.mjs skicka).
 //   node asc/asc-iap.mjs lista            vad som finns: produkter, språk, pris, länder, bild
-//   node asc/asc-iap.mjs allt             skapa det som saknas: produkter, språk, pris, länder, bild, Review Notes
+//   node asc/asc-iap.mjs allt [nyckel]    skapa det som saknas: produkter, språk, pris, länder, bild, Review Notes
 //   node asc/asc-iap.mjs bild <fil> [del av produkt-id]   byt/lägg granskningsbild (JPEG 1242×2208)
 //   node asc/asc-iap.mjs not "<text>"     Review Notes på alla köp (ersätter)
 //   node asc/asc-iap.mjs versioner        köpens versioner och läge
@@ -44,6 +44,7 @@ const PFX = 'io.eightbitcat.salontycoonhairspa.';
 const PRODUKTER = [
   { sku: PFX + 'pase', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ['Diamond Pouch', '200 diamonds for your salon'], sv: ['Diamantpåse', '200 diamanter till salongen'] } },
   { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', usd: 2.99, loc: { 'en-US': ['Starter Pack', '500 diamonds, golden palm, 2 h double coins'], sv: ['Startpaket', '500 diamanter, guldpalm, dubbla mynt i 2 h'] } },
+  { sku: PFX + 'tema', typ: 'CONSUMABLE', usd: 1.99, bild: 'granskning-tema.jpg', loc: { 'en-US': ['Theme Pack', '3 decorations, theme hats and 300 diamonds'], sv: ['Temapaket', '3 dekorationer, hattar och 300 diamanter'] } },
   { sku: PFX + 'receptionist', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ['VIP Receptionist', 'Checks in every guest at once, forever'], sv: ['VIP-receptionist', 'Checkar in alla kunder direkt, för alltid'] } },
   { sku: PFX + 'lyx', typ: 'NON_CONSUMABLE', usd: 5.99, loc: { 'en-US': ['Luxury Furniture', 'Marble, golden mirrors and 20% more pay'], sv: ['Lyxmöbler', 'Marmor, guldspeglar och 20 % mer betalt'] } },
   { sku: PFX + 'kista', typ: 'CONSUMABLE', usd: 9.99, loc: { 'en-US': ['Diamond Chest', '3,000 diamonds for your salon'], sv: ['Diamantkista', '3 000 diamanter till salongen'] } },
@@ -144,7 +145,7 @@ if (cmd === 'not') {
 if (cmd === 'allt') {
   const list = await befintliga();
   const terr = (await alla('/v1/territories?limit=200')).filter((t) => t.id !== 'CHN');   // utom Kina (se APPSTORE-AUTOMATION.md)
-  for (const P of PRODUKTER) {
+  for (const P of PRODUKTER.filter((x) => !process.argv[3] || x.sku.endsWith('.' + process.argv[3]))) {
     let iap = list.find((x) => x.attributes.productId === P.sku);
     if (!iap) {
       const attributes = { name: P.namn, productId: P.sku, inAppPurchaseType: P.typ, ...(REVIEW ? { reviewNote: REVIEW } : {}) };

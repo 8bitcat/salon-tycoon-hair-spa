@@ -1,8 +1,30 @@
 {
-  "pase": ["Timanttipussi", "200 timanttia salonkiisi"],
-  "startpaket": ["Aloituspaketti", "500 timanttia, kultapalmu, tuplakolikot 2 h"],
-  "receptionist": ["VIP-respavirkailija", "Kirjaa kaikki heti sisään, ikuisesti"],
-  "lyx": ["Luksuskalusteet", "Marmoria, kultapeilejä ja +20 % palkkioon"],
-  "kista": ["Timanttiarkku", "3 000 timanttia salonkiisi"],
-  "allt": ["Koko kylpylä", "Kaikki, tuplakolikot ja 5 000 timanttia"]
+  "pase": [
+    "Timanttipussi",
+    "200 timanttia salonkiisi"
+  ],
+  "startpaket": [
+    "Aloituspaketti",
+    "500 timanttia, kultapalmu, tuplakolikot 2 h"
+  ],
+  "receptionist": [
+    "VIP-respavirkailija",
+    "Kirjaa kaikki heti sisään, ikuisesti"
+  ],
+  "lyx": [
+    "Luksuskalusteet",
+    "Marmoria, kultapeilejä ja +20 % palkkioon"
+  ],
+  "kista": [
+    "Timanttiarkku",
+    "3 000 timanttia salonkiisi"
+  ],
+  "allt": [
+    "Koko kylpylä",
+    "Kaikki, tuplakolikot ja 5 000 timanttia"
+  ],
+  "tema": [
+    "Teemapaketti",
+    "3 koristetta, hatut ja 300 timanttia"
+  ]
 }
