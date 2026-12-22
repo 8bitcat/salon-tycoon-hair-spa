@@ -11,7 +11,7 @@ const VILA = { tvatt: 'sitt', farg: 'sitt', hud: 'sitt' };
 
 export class Scen {
   constructor(canvas, sal){
-    this.c = canvas; this.g = canvas.getContext('2d'); this.s = sal; this.cam = -86; this.mal = null; this.fart = 0; this.t = 0; this.gnistor = []; this.lappar = []; this.stallning = null; this.fokus = null; this.nyI = {}; this.skak = {}; this.topp = 60; this.botten = 60; this.duUt = { hy: 1, fr: 3, hf: 0, kl: 0, roll: 'du' };
+    this.c = canvas; this.g = canvas.getContext('2d'); this.s = sal; this.cam = -86; this.mal = null; this.fart = 0; this.t = 0; this.gnistor = []; this.lappar = []; this.stallning = null; this.fokus = null; this.nyI = {}; this.duk = {}; this.skak = {}; this.topp = 60; this.botten = 60; this.duUt = { hy: 1, fr: 3, hf: 0, kl: 0, roll: 'du' };
     this.matt(); addEventListener('resize', () => this.matt()); this.tryck();
   }
   matt(){ const d = Math.min(3, Math.max(1, Math.round(devicePixelRatio || 1))); this.d = d; this.W = innerWidth; this.H = innerHeight; this.c.width = this.W * d; this.c.height = this.H * d; this.c.style.width = this.W + 'px'; this.c.style.height = this.H + 'px'; this.bw = Math.ceil(this.W / Z); this.bh = Math.ceil(this.H / Z); this.ox = Math.floor((this.bw - BREDD) / 2); }
@@ -124,8 +124,11 @@ export class Scen {
   skylt(x, y, w, h, f = '#a8645a'){ const g = this.g; g.fillStyle = '#3c2224'; g.fillRect(x + 1, y, w - 2, h); g.fillRect(x, y + 1, w, h - 2); g.fillStyle = f; g.fillRect(x + 1, y + 1, w - 2, h - 2); g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(x + 1, y + 1, w - 2, 1); g.fillStyle = 'rgba(40,16,16,.25)'; g.fillRect(x + 1, y + h - 2, w - 2, 1); }
   overlag(g, S, T, bi, dt){
     const y0 = this.cam - 10, y1 = this.cam + this.bh + 10, F = this.format;
+    // nya rum är täckta av ett randigt skynke tills kameran är framme, sedan dras det upp
+    for(const k in this.duk){ const d = this.duk[k], l = lada(k), w = k === 'sjo' ? BREDD - 6 : 74; if(d.upp) d.t += dt; const u = Math.min(1, d.t / .9), h = Math.round((RUMH - 3) * (1 - u * u)); if(u >= 1){ delete this.duk[k]; continue; }
+      for(let x = 0; x < w; x += 8){ const v = Math.round(Math.sin(x * .7 + T * 3 + u * 8) * (1 + u * 3)), i = (x >> 3) % 2, hh = Math.max(3, h + v - 3); g.fillStyle = i ? '#fff4e8' : '#e88a9a'; g.fillRect(l.x + x, l.y, Math.min(8, w - x), hh); g.fillStyle = i ? '#e8cdb8' : '#c06478'; g.fillRect(l.x + x + 6, l.y, Math.min(2, Math.max(0, w - x - 6)), hh); g.fillRect(l.x + x, l.y + hh - 3, Math.min(8, w - x), 2); g.fillStyle = '#5c3434'; g.fillRect(l.x + x, l.y + hh - 1, Math.min(8, w - x), 1); } g.fillStyle = '#d8a030'; g.fillRect(l.x, l.y - 1, w, 3); g.fillStyle = '#fff0a0'; g.fillRect(l.x, l.y - 1, w, 1); }
     // rummens skyltar, lås och priser
-    for(const k of RUMSID){ if(RUM[k].rad >= this.rader()) continue; const l = lada(k), r = S.S.rum[k]; if(l.y > y1 || l.y + RUMH < y0) continue; const cx = l.x + (k === 'sjo' ? 89 : 37);
+    for(const k of RUMSID){ if(RUM[k].rad >= this.rader()) continue; const l = lada(k), r = S.S.rum[k]; if(l.y > y1 || l.y + RUMH < y0) continue; const cx = l.x + (k === 'sjo' ? 89 : 37); if(this.duk[k]) continue;
       if(S.byggt(k)){ const x = l.sida ? l.x + 74 - 31 : l.x + 1, y = l.y + 1; this.skylt(x, y, 30, 19, r.niva >= 20 ? '#c48a28' : r.niva >= 10 ? '#549c84' : '#a8645a'); bi(ikon(k), x, y); this.text(String(r.niva), x + 23, y + 10.5, '#fff8ec', 11); if(!S.max(k) && S.S.mynt >= S.prisUpp(k) && !this.stallning) bi(ikon('upp'), l.sida ? x - 13 : x + 27, y - 1 + Math.round(Math.sin(T * 4) * 1.4)); }
       else if(r?.klar){ const kv = S.byggKvar(k) / 1000, tot = RUM[k].bygg || 1; this.skylt(cx - 30, l.y + 66, 60, 26); bi(ikon('klocka'), cx - 29, l.y + 68); this.text(this.tid(kv), cx + 8, l.y + 76, '#fff8ec', 11); g.fillStyle = '#3c2224'; g.fillRect(cx - 9, l.y + 83, 34, 5); g.fillStyle = '#7cc4a4'; g.fillRect(cx - 8, l.y + 84, Math.max(1, Math.round(32 * (1 - kv / tot))), 3); if(Math.random() < .03) this.gnista(cx + (Math.random() - .5) * 50, l.y + 90, 'damm', 2); }
       else { const kan = S.S.niva >= RUM[k].niva, rad = S.S.mynt >= RUM[k].pris, b = kan && rad ? Math.round(Math.sin(T * 4)) : 0; g.globalAlpha = kan ? 1 : .8; bi(ikon(k), cx - 9, l.y + 34); g.globalAlpha = 1; if(kan){ this.skylt(cx - 27, l.y + 58 + b, 54, 20, rad ? '#549c84' : '#8c7068'); bi(ikon('mynt'), cx - 27, l.y + 59 + b); this.text(F(RUM[k].pris), cx + 8, l.y + 68.5 + b, '#fff8ec', 12); } else { this.skylt(cx - 24, l.y + 58, 48, 20, '#8c7068'); bi(ikon('las'), cx - 24, l.y + 59); this.text(this.nivaText(RUM[k].niva), cx + 9, l.y + 68.5, '#fff8ec', 11); } } }
@@ -146,6 +149,6 @@ export class Scen {
   }
   // varje rum har sin egen rörelse
   effekt(k, p){ const r = k.rum; if(r === 'klipp') this.gnista(p.x + 5, p.y - 22, 'har', 2, '#74401f'); else if(r === 'tvatt') this.gnista(p.x, p.y - 28, 'droppe', 2, '#8cd4ec'); else if(r === 'farg') this.gnista(p.x, p.y - 28, 'droppe', 1, ['#e27894', '#62b698', '#9874c8'][k.nr % 3]); else if(r === 'massage' || r === 'naglar' || r === 'bar') this.gnista(p.x, p.y - 24, 'hjarta', 1); else if(r === 'bastu' || r === 'sjo') this.gnista(p.x - 8, p.y - 20, 'anga', 2); else this.gnista(p.x, p.y - 24, 'stjarna', 1); }
-  narNy(k){ const l = lada(k); this.nyI[k] = { t: 0 }; for(let i = 0; i < 5; i++) this.gnista(l.x + 10 + i * 13, l.y + 60, 'konfetti', 9); this.gnista(l.x + 37, l.y + 80, 'damm', 14); }
+  narNy(k){ const l = lada(k); if(this.duk[k]) this.duk[k].upp = true; this.nyI[k] = { t: 0 }; for(let i = 0; i < 5; i++) this.gnista(l.x + 10 + i * 13, l.y + 60, 'konfetti', 9); this.gnista(l.x + 37, l.y + 80, 'damm', 14); }
 }
 export { DEKOR };

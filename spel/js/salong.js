@@ -135,6 +135,9 @@ export class Salong {
   spegla(k){ k.spegel = true; k.onskar = 1 + Math.floor(this.r() * 10); const v = new Set([k.onskar]); while(v.size < 3) v.add(1 + Math.floor(this.r() * 10)); k.val = [...v].sort(() => this.r() - .5); this.sag('spegel', k); }
   nivakoll(){ const m = this.nastaMal(); if(this.S.glans >= m.glans){ if(m.stjarna) this.S.stj++; else this.S.niva++; this.fa(m.mynt); this.faDia(m.dia); this.sag('niva', this.S.niva, m); } }
 
+  // salongen är redan i gång när spelaren kommer: kör en stund utan att räkna pengar, glans, uppdrag eller byggen
+  varm(sek){ const S = this.S, koll = this.nivakoll, F = ['mynt', 'glans', 'kunder', 'spegel', 'idag', 'dia'], f = F.map((k) => S[k]), u = JSON.stringify(S.uppdrag), t = JSON.stringify(S.tema), B = RUMSID.filter((k) => S.rum[k]?.klar); this.nivakoll = () => {}; for(const k of B) S.rum[k].klar += 1e13; this.spegelT = 1e6;
+    for(let i = 0; i < sek * 10; i++){ this.steg(.1); const v = this.vidDisk(); if(v) this.incheckning(v, false); } this.nivakoll = koll; for(const k of B) S.rum[k].klar -= 1e13; F.forEach((k, i) => { S[k] = f[i]; }); S.uppdrag = JSON.parse(u); S.tema = JSON.parse(t); this.hogar = []; this.spegelT = 5; }
   // ---------- frånvaro ----------
   taksek(){ return (this.S.agt.receptionist ? 12 : 8) * 3600; }
   franvaro(sek){ const t = Math.min(sek, this.taksek()); return { mynt: Math.round(this.inkomst() * t * .3), glans: Math.round(t / 3600 * (12 + this.byggda().reduce((s, k) => s + RUM[k].g, 0) * 16)), full: sek >= this.taksek(), t }; }

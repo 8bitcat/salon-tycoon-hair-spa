@@ -2,13 +2,13 @@
   "appId": "io.eightbitcat.salontycoonhairspa",
   "appName": "Salon Tycoon",
   "webDir": "www",
-  "backgroundColor": "#2a1c1e",
+  "backgroundColor": "#7cc4a4",
   "ios": {
     "contentInset": "never",
     "scrollEnabled": false,
     "allowsLinkPreview": false,
     "preferredContentMode": "mobile",
-    "backgroundColor": "#2a1c1e"
+    "backgroundColor": "#7cc4a4"
   },
   "plugins": {
     "CapacitorUpdater": {

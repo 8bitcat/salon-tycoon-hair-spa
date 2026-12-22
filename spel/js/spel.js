@@ -14,6 +14,7 @@ import { ikon, url } from './ikon.js';
 const Q = new URLSearchParams(location.search), NYCKEL = 'salontycoon.spel'; if(Q.has('nytt')) localStorage.removeItem(NYCKEL);
 let sparat = null; try { sparat = JSON.parse(localStorage.getItem(NYCKEL) || localStorage.getItem(NYCKEL + '.kopia') || 'null'); } catch { try { sparat = JSON.parse(localStorage.getItem(NYCKEL + '.kopia') || 'null'); } catch { /* börjar om */ } }
 let hopp = 0; const nu = () => Date.now() + hopp; const sal = new Salong(sparat, { nu }), S = sal.S; if(S.namn < 0) S.namn = Math.floor(Math.random() * SALONGSNAMN.length);
+if(S.guide) sal.varm(100);
 let nr = 0; const spara = () => { S.sist = nu(); try { const t = JSON.stringify(S); localStorage.setItem(NYCKEL, t); if(++nr % 10 === 0) localStorage.setItem(NYCKEL + '.kopia', t); } catch { /* fullt */ } };
 P.startaStats(!!sparat); ramarTillCss();
 const scen = new Scen($('#spel'), sal); scen.format = F; scen.tid = tid; scen.nivaText = (n) => L(['Lv {0}', 'Nv {0}'], n);
@@ -49,7 +50,7 @@ const syns = (y) => y > scen.cam - 20 && y < scen.cam + scen.bh + 20; let sfxT =
 sal.pa('dorr', () => ljud('dorr')).pa('start', (k) => { const p = scen.kundPos(k); if(syns(p.y) && sal.t > sfxT){ sfxT = sal.t + 2.5; ljud({ klipp: 'sax', tvatt: 'vatten', farg: 'fon', bastu: 'anga', pool: 'bubblor', sjo: 'bubblor' }[k.rum] || 'fniss'); } })
   .pa('klar', (k, rum) => { const h = sal.hogar.at(-1), p = scen.mal_('hog', h); if(!syns(p.y)) return; scen.gnista(p.x, p.y - 12, 'stjarna', 6); }).pa('nojd', (k) => { if(syns(k.y)){ scen.gnista(k.x, k.y - 34, 'hjarta', 3); if(Math.random() < .3) ljud('fniss'); } })
   .pa('plockad', (h, n, tryck) => { guide.handelse('plockad'); if(!tryck){ const p = scen.mal_('hog', h); if(syns(p.y)) scen.lapp(p.x, p.y - 4, '+' + F(n)); } }).pa('upp', (k) => { const p = scen.mal_('skylt', k); scen.gnista(p.x, p.y, 'stjarna', 7); const n = S.rum[k].niva; if([10, 20, 30].includes(n)){ scen.narNy(k); ljud('avtack'); besked(L(['{0} level {1}: much better pay!', '{0} nivå {1}: mycket bättre betalt!'], L(RUM[k].namn), n), k); } })
-  .pa('invigt', (k) => { ko(() => { if(ladaNu()) stangLada(); scen.akaTill(k); setTimeout(() => { scen.narNy(k); ljud('avtack'); besked(L(['{0} is open!', '{0} är öppet!'], L(RUM[k].namn)), k); }, 450); return false; }, true); spara(); })
+  .pa('invigt', (k) => { scen.duk[k] = { t: 0 }; ko(() => { if(ladaNu()) stangLada(); scen.akaTill(k); setTimeout(() => { scen.narNy(k); ljud('avtack'); besked(L(['{0} is open!', '{0} är öppet!'], L(RUM[k].namn)), k); }, 650); return false; }, true); spara(); })
   .pa('niva', (n, m) => { R.nivaKort(n, m); musik(n >= 5 ? 'spa' : 'salong'); P.tillServern(); spara(); }).pa('uppdrag', (u) => { studs('[data-id="uppdrag"]'); ljud('pling'); besked(L(['A goal is done!', 'Ett uppdrag är klart!']), 'uppdrag'); });
 
 // ---------- passet: frånvaro, erbjudanden, gåvor ----------
