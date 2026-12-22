@@ -11,7 +11,8 @@ Koncept: `KONCEPT.md`. Alla val och K1–K27-kontrollen: `BESLUT.md`.
 - **Butiken:** 15 språk, 90 bilder, gratis, 174 länder (inte Kina).
 - **Första rapporten** (42 förslag): 39 är byggda i bygge 4, se BESLUT.md. Kvar: p5 (köpet `tema`), p6 (PPO-test) och p7 (App Store-händelse),
   som alla kräver att 1.0 är godkänd.
-- **Bygge 4 av 1.0** är bara för TestFlight och går ut som 1.0.1 efter godkännandet.
+- **Bygge 5 av 1.0** har all grafik omritad av Opus 5.6 (och allt från bygge 4). Det är bara för TestFlight.
+  Före och efter: https://kingensdator.taildec823.ts.net/rapport/salon-tycoon-hair-spa-omritning/
 
 ## Nästa steg
 1. **När 1.0 är godkänd:** pusha och släpp ändringar som självuppdatering: `node tools/slapp.mjs 1.0.1 "Vad som är nytt"`.
@@ -21,7 +22,10 @@ Koncept: `KONCEPT.md`. Alla val och K1–K27-kontrollen: `BESLUT.md`.
 3. **Medan 1.0 granskas:** nya ändringar byggs som nästa bygge av 1.0 till TestFlight. Rör inte inskicket.
 
 4. **Efter godkännandet:** skicka `tema` i samma reviewSubmission som nästa version (köpet finns i App Store Connect, bild `granskning-tema.jpg`),
-   starta PPO-testet med spegelstunden först och lägg upp Bröllopsveckan som händelse. Gör om butiksbilderna.
+   starta PPO-testet med spegelstunden först och lägg upp Bröllopsveckan som händelse.
+5. **Direkt när 1.0 är godkänd (eller avslagen): skicka in 1.0.1 med omritningen** (bygg.sh salong 1.0.1). Butiksbilderna på 15 språk i
+   `app/store/skarmbilder/` och appikonen är redan omritade men inte uppladdade: `asc-app.mjs bilder --om`. 1.0 visar den gamla ikonen och
+   de gamla bilderna, så det ska vara en ny appversion och inte bara en självuppdatering.
 
 ## Så här gör man
 - **Bygga:** `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs ny --ko bygg …`, sedan `kor <jobb> -- wsl.exe -d Ubuntu -- bash
@@ -29,6 +33,7 @@ Koncept: `KONCEPT.md`. Alla val och K1–K27-kontrollen: `BESLUT.md`.
 - **Prova:** `node tools/testa.cjs guide|kop|spela|utbygg|lange|gaster|strand|menyer [språk]`, `node tools/apa.cjs` (slumptryck), `node tools/lasning.mjs` (låsta salonger),
   `node tools/sim.mjs` (balans), `cd server && node test.mjs` (servern).
 - **Texter:** samma nycklar i alla 13 filer i `spel/js/i18n/`. `node tools/i18n-koll.mjs` ska ge 0 fel.
+- **Före/efter-bilder:** `node tools/omritning.cjs fore|efter [scen,scen]`, tornsidan: `python tools/tornsida.py "<text>"`.
 - **Butiksbilder:** `node tools/storebilder.cjs alla` (eller `iap`), sedan `node asc/asc-app.mjs bilder`.
 - **Likhetskoll före varje inskick:** gränsen är 30 %, spelet låg på högst 26 % den 22 dec.
 

@@ -92,3 +92,13 @@ Carl: «allt ska göras». 39 av 42 är byggda. p5, p6 och p7 väntar på att 1.
 - **Prov:** menyer på 15 språk, guide, spela, utbygg, lange, kop, gaster och strand är godkända. i18n-koll 0 fel. Likhet högst 7 %.
   `tools/apa.cjs` (slumptryck) kraschade ibland, eftersom resan till stranden laddar om sidan. Provet väntar nu in omladdningen: 4 av 4 körningar godkända.
 - **TestFlight:** bygge 4 VALID 22 dec 21:08. Köpet `tema` är skapat i App Store Connect men inte inskickat.
+
+## Omritningen med Opus 5.6 (22 dec 2026, bygge 5 av 1.0)
+Enligt `D:\GamesProjects\OMRITNING.md`. Samma stil (Drömgården), samma mått och samma spel, men all grafik är ny:
+- **Figurerna:** slingor och ljus i håret, veck och mönster i kläderna, skugga under luggen. Porträtten har eget hårfäste per frisyr.
+- **Rummen:** eget tapetmönster per rum, golv med ådring och fogar, mattor med bård, nya möbler, 25 dekorationer, gatan och sjön.
+- **Menyerna:** alla ikoner, ramar, burkar, markisen, handspegeln och appikonen.
+- **Rättat på köpet:** en grön remsa låg över sjöns kanter. Butiksbilderna tas nu alltid i dagsljus (`tid=12`), förut följde de klockan.
+- **Inskicket är orört:** 1.0 (bygge 1) väntar på granskning. Nya butiksbilder och ny ikon går med i 1.0.1.
+- **Prov:** 750 av 750 före de sista småändringarna. Slutkörningen gav 744 av 746: guiden fick slut på tid i båda storlekarna när datorn var
+  hårt belastad, och gick sedan igenom 24 av 24 tre gånger i rad för sig. Likhet högst 19 %.
