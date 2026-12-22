@@ -124,7 +124,7 @@ try {
   // ---- tackguld: /tack + /tack/hamta (kvar från skalet, oanvänt i 1.0) ----
   const t1 = await post('/tack', { id: B.id, kod: A.kod, guld: 120, klass: 'knight', namn: 'Sir Bramble', nyckel, torr: true });
   check(t1.ok && t1.guld === 120 && t1.push?.kod === A.kod, '/tack: B tackar A, A (vaken, pushkod) får push');
-  check(t1.push?.text === 'Amber Fox skickade 120 mynt till dig som tack. Hämta dem på bion!', `svensk tacktext till A: «${t1.push?.text}»`);
+  check(t1.push?.text === 'Amber Fox skickade en gåva till dig. Öppna den i salongen!', `svensk tacktext till A: «${t1.push?.text}»`);
   check((await post('/tack', { id: B.id, kod: A.kod, guld: 50, klass: 'knight', namn: 'Sir Bramble', nyckel, torr: true })).fel === 'grans', "samma par inom en timme → fel:'grans'");
   check((await post('/tack', { id: G.id, kod: A.kod, guld: 50, klass: 'knight', nyckel, torr: true })).fel === 'van', "tack från någon som inte är vän → fel:'van'");
   check((await post('/tack', { id: A.id, kod: A.kod, guld: 50, klass: 'knight', nyckel, torr: true })).fel === 'egen', "tack till sig själv → fel:'egen'");
@@ -145,7 +145,7 @@ try {
   const tsvar = [];
   for (const x of lantagare) tsvar.push(await post('/tack', { id: x.id, kod: L.kod, guld: 999, klass: 'smith', namn: 'Ash', nyckel, torr: true }));
   check(tsvar[0].guld === 500, `guldet kläms till 500 (fick ${tsvar[0].guld})`);
-  check(tsvar[0].push?.text === 'Borrower 1 sent you 500 coins as thanks. Collect them at your salon!', `engelsk tacktext: «${tsvar[0].push?.text}»`);
+  check(tsvar[0].push?.text === 'Borrower 1 sent you a gift. Open it at your salon!', `engelsk tacktext: «${tsvar[0].push?.text}»`);
   check(tsvar.slice(0, 10).every((r) => r.ok) && tsvar[10].fel === 'grans', "tio tack per långivare och dygn, det elfte → fel:'grans'");
   const hL = await post('/tack/hamta', { id: L.id });
   check(hL.guld === 5000 && hL.fran.length === 10 && hL.fran[0].namn === 'Borrower 1', `L hämtar 5000 guld från 10 vänner`);
@@ -160,7 +160,7 @@ try {
   for (const r of tx) console.log(`     ${r.sprak}: ${r.van[1]}  |  ${r.tillbaka}`);
   check((await post('/test/texter', { nyckel, sprak: 'ja' })).sprak === 'en' && (await post('/test/texter', { nyckel, sprak: 'nn-NO' })).sprak === 'nb', 'okänt språk → en, nn/no → nb');
   const pl = await post('/test/texter', { nyckel, sprak: 'pl' });
-  check(pl.van[0].includes('1 bilet.') && pl.van[1].includes('2 bilety') && pl.van[2].includes('5 biletów') && pl.van[3].includes('22 bilety'), 'polska pluralformer (1, 2, 5, 22)');
+  check(pl.van[0].includes('1 klienta') && pl.van[1].includes('2 klientów') && pl.van[2].includes('5 klientów') && pl.van[3].includes('22 klientów'), 'polska pluralformer (1, 2, 5, 22)');
   const larm = (await post('/test/larm', { nyckel })).larm;
   check(larm > Date.now() - MIN && larm <= Date.now() + H + MIN, `hubbens larm (kom tillbaka-rundan) är satt inom en timme (${larm ? new Date(larm).toISOString() : larm})`);
 

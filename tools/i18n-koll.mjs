@@ -2,7 +2,7 @@
 // alla nycklar finns, inga extra, samma {0}{1}…, samma antal \n,
 // och korta knapptexter blir inte för breda. node tools/i18n-koll.mjs [de fr …]   → exit 1 vid fel
 import fs from 'fs';
-const TECKEN = new Set([...JSON.parse(fs.readFileSync('tools/tecken.json', 'utf8'))]);   // tecknen som Pixelify Sans har
+const TECKEN = new Set([...JSON.parse(fs.readFileSync('tools/tecken.json', 'utf8'))]);   // tecknen som Jersey 10 har
 const known = (ch) => TECKEN.has(ch);
 // i node finns ingen canvas: bredden uppskattas (systemtypsnittet, ungefär 4,6 punkter per tecken)
 const textW = (s) => Math.round([...s].reduce((w, ch) => w + (/[mwMWÆŒ@]/.test(ch) ? 7 : /[ilIj.,:;'!|]/.test(ch) ? 2.4 : /[A-Z]/.test(ch) ? 5.6 : 4.6), 0));

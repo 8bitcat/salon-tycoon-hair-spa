@@ -57,7 +57,7 @@ const plPl = (k, a, b, c) => (k === 1 ? a : k % 10 >= 2 && k % 10 <= 4 && (k % 1
 
 const TITEL = 'Salon Tycoon';
 const TEXT = {
-  // kompispush («din kompis driver sin salong nu»): {namn} har sålt {k} biljetter i dag
+  // kompispush («din kompis driver sin salong nu»): {namn} har haft {k} kunder i dag
   van: {
     en: (n, k) => `${n} is running their salon right now and has treated ${k} ${k === 1 ? 'guest' : 'guests'} today. Your guests are waiting!`,
     sv: (n, k) => `${n} driver sin salong just nu och har tagit emot ${k} ${k === 1 ? 'kund' : 'kunder'} i dag. Dina kunder väntar!`,
@@ -75,23 +75,23 @@ const TEXT = {
     id: (n, k) => `${n} sedang mengurus salonnya dan hari ini sudah melayani ${k} pelanggan. Pelangganmu menunggu!`,
     ms: (n, k) => `${n} sedang menguruskan salunnya dan hari ini telah melayan ${k} pelanggan. Pelanggan anda sedang menanti!`,
   },
-  // tackpush (bara om /tack används; Salon Tycoon 1.0 gör det inte): {namn} skickade {guld} mynt som tack
+  // gåvopush (/tack): {namn} skickade en gåva. Mottagarens salong räknar om den till tio minuters inkomst.
   tack: {
-    en: (n, g) => `${n} sent you ${g} ${g === 1 ? 'coin' : 'coins'} as thanks. Collect them at your salon!`,
-    sv: (n, g) => `${n} skickade ${g} mynt till dig som tack. Hämta dem i salongen!`,
-    de: (n, g) => `${n} hat dir ${g} ${g === 1 ? 'Münze' : 'Münzen'} als Dank geschickt. Hol sie dir im Salon!`,
-    fr: (n, g) => `${n} t'a envoyé ${g} ${g === 1 ? 'pièce' : 'pièces'} en remerciement. Viens les récupérer au salon !`,
-    es: (n, g) => `${n} te ha enviado ${g} ${g === 1 ? 'moneda' : 'monedas'} como agradecimiento. ¡Recógelas en tu salón!`,
-    it: (n, g) => `${n} ti ha inviato ${g} ${g === 1 ? 'moneta' : 'monete'} come ringraziamento. Ritirale al salone!`,
-    pt: (n, g) => `${n} enviou ${g} ${g === 1 ? 'moeda' : 'moedas'} para você como agradecimento. Pegue-as no salão!`,
-    nl: (n, g) => `${n} heeft je ${g} ${g === 1 ? 'munt' : 'munten'} gestuurd als dank. Haal ze op in je salon!`,
-    da: (n, g) => `${n} har sendt dig ${g} ${g === 1 ? 'mønt' : 'mønter'} som tak. Hent dem i salonen!`,
-    nb: (n, g) => `${n} har sendt deg ${g} ${g === 1 ? 'mynt' : 'mynter'} som takk. Hent dem i salongen!`,
-    fi: (n, g) => `${n} lähetti sinulle ${g} ${g === 1 ? 'kolikon' : 'kolikkoa'} kiitokseksi. Nouda ne salongista!`,
-    pl: (n, g) => `Gracz ${n} przesyła ci ${g} ${plPl(g, 'monetę', 'monety', 'monet')} w podziękowaniu. Odbierz je w salonie!`,
-    tr: (n, g) => `${n} teşekkür olarak sana ${g} altın gönderdi. Salonundan al!`,
-    id: (n, g) => `${n} mengirimimu ${g} koin sebagai tanda terima kasih. Ambil di salonmu!`,
-    ms: (n, g) => `${n} menghantar ${g} syiling kepada anda sebagai tanda terima kasih. Ambil di salun!`,
+    en: (n) => `${n} sent you a gift. Open it at your salon!`,
+    sv: (n) => `${n} skickade en gåva till dig. Öppna den i salongen!`,
+    de: (n) => `${n} hat dir ein Geschenk geschickt. Öffne es im Salon!`,
+    fr: (n) => `${n} t'a envoyé un cadeau. Ouvre-le au salon !`,
+    es: (n) => `${n} te ha enviado un regalo. ¡Ábrelo en tu salón!`,
+    it: (n) => `${n} ti ha inviato un regalo. Aprilo nel tuo salone!`,
+    pt: (n) => `${n} enviou um presente para você. Abra no seu salão!`,
+    nl: (n) => `${n} heeft je een cadeau gestuurd. Open het in je salon!`,
+    da: (n) => `${n} har sendt dig en gave. Åbn den i salonen!`,
+    nb: (n) => `${n} har sendt deg en gave. Åpne den i salongen!`,
+    fi: (n) => `${n} lähetti sinulle lahjan. Avaa se salongissa!`,
+    pl: (n) => `Gracz ${n} przesyła ci prezent. Otwórz go w salonie!`,
+    tr: (n) => `${n} sana bir hediye gönderdi. Salonunda aç!`,
+    id: (n) => `${n} mengirimimu hadiah. Buka di salonmu!`,
+    ms: (n) => `${n} menghantar hadiah kepada anda. Buka di salun!`,
   },
   // kom tillbaka (efter 3, 7 och 14 dagar utan spel)
   tillbaka: {
@@ -185,7 +185,7 @@ async function apnsJwt(env) {
   jwt = `${h}.${k}.${b64u(sig)}`; jwtT = s;
   return jwt;
 }
-const DJUP = { van: 'dagens', tillbaka: 'dagens', tack: 'tack' }; // appen öppnar bion för allt utom tack
+const DJUP = { van: 'dagens', tillbaka: 'dagens', tack: 'tack' }; // appen öppnar salongen för allt utom tack
 async function skickaPush(env, token, body, typ) {
   if (!env.APNS_KEY) return { status: 0, reason: 'ingen APNS_KEY' };
   try {
@@ -249,7 +249,7 @@ export default {
     const hub = hubOf(env), nu = Date.now();
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (sok === '/') return new Response('Salon Tycoon: Hair & Spa – the next show is about to start.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
+      if (sok === '/') return new Response('Salon Tycoon: Hair & Spa – your next guest is waiting.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
       if (sok.startsWith('/v/')) {
         const kod = sok.slice(3);
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
