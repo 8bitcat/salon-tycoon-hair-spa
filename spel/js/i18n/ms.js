@@ -322,5 +322,6 @@ export default {
  "Your journey": "Perjalanan anda",
  "Goals for level {0}": "Sasaran untuk tahap {0}",
  "Goals for the next spa star": "Sasaran bintang spa seterusnya",
- "15 minutes of income": "Pendapatan 15 minit"
+ "15 minutes of income": "Pendapatan 15 minit",
+ "New room: {0}": "Bilik baharu: {0}"
 };

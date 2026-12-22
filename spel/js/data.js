@@ -26,9 +26,9 @@ export const NIVAER = [
   { glans: 9000, mynt: 80000, dia: 15, krav: [['rad', 3], ['rum', 'smink'], ['dekor', 2]], namn: ['Day Spa', 'Dagspat'] },
   { glans: 25000, mynt: 400000, dia: 20, krav: [['rum', 'massage'], ['rn', 'farg', 12], ['pers', 16]], namn: ['Sauna & Relax', 'Bastu och relax'] },
   { glans: 58000, mynt: 1500000, dia: 20, krav: [['rad', 4], ['rum', 'bastu'], ['stil', 8]], namn: ['Pool Club', 'Poolklubben'] },
-  { glans: 115000, mynt: 6000000, dia: 25, krav: [['rum', 'pool'], ['rn', 'naglar', 15], ['stol', 26]], namn: ['Skin Clinic', 'Hudvårdssalongen'] },
-  { glans: 210000, mynt: 20000000, dia: 30, krav: [['rad', 5], ['rum', 'hud'], ['dekor', 8]], namn: ['Hotel Spa', 'Hotellspat'] },
-  { glans: 350000, mynt: 60000000, dia: 100, krav: [['rum', 'bar'], ['rn', 'massage', 20], ['pers', 36]], namn: ['Spa by the Lake', 'Spa vid sjön'] },
+  { glans: 125000, mynt: 6000000, dia: 25, krav: [['rum', 'pool'], ['rn', 'naglar', 15], ['stol', 26]], namn: ['Skin Clinic', 'Hudvårdssalongen'] },
+  { glans: 240000, mynt: 20000000, dia: 30, krav: [['rad', 5], ['rum', 'hud'], ['dekor', 8]], namn: ['Hotel Spa', 'Hotellspat'] },
+  { glans: 420000, mynt: 60000000, dia: 100, krav: [['rum', 'bar'], ['rn', 'massage', 20], ['pers', 36]], namn: ['Spa by the Lake', 'Spa vid sjön'] },
 ];
 // gränserna i 1.0 bygge 1, för att räkna om sparade spel
 export const GLANS1 = [0, 30, 160, 700, 2800, 8500, 20000, 40000, 72000, 120000];

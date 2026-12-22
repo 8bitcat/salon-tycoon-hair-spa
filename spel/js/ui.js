@@ -25,6 +25,7 @@ export const oppen = () => !!(lada || kort); export const ladaNu = () => lada; e
 export function rutSparr(f){ sparr = f; }
 // lådan: titel, ikon och en funktion som fyller kroppen. rita() körs igen när något ändras i spelet.
 export function oppnaLada(id, titel, ikon, fyll, o = {}){
+  gomBesked();
   if(lada) stangLada(true);
   const kropp = el('div', 'kropp'), sluten = ikonknapp('kryss', L(['Close', 'Stäng']), () => stangLada(), { klass: 'stang', id: 'stang' }), huvud = el('div', 'huvud', ik(ikon, 36), el('h2', '', L(titel)), sluten);
   const l = el('section', 'lada in', huvud, o.topp && o.topp(), kropp, el('div', 'mer', ik('pil', 18))); l.dataset.lada = id; const mer = () => l.classList.toggle('harmer', kropp.scrollHeight > kropp.scrollTop + kropp.clientHeight + 10); kropp.addEventListener('scroll', mer, { passive: true }); const skarm = el('div', 'skarm'); skarm.addEventListener('click', () => { if(!lada?.last) stangLada(); }); $('#ytor').append(skarm, l);
@@ -34,7 +35,7 @@ export function stangLada(snabbt){ if(!lada) return; const x = lada; lada = null
 export const ritaLada = () => lada?.rita();
 // kortet i mitten. Bara ett åt gången, resten väntar i kön (K9)
 export function oppnaKort(id, innehall, o = {}){
-  stangKort(true); const k = el('section', 'kort in ' + (o.klass || '')), sk = el('div', 'skarm mork'); k.dataset.kort = id; const x = { id, k, sk, stangd: o.stangd }; kort = x; k.append(...[innehall(() => stangKort())].flat().filter(Boolean)); if(o.kryss) k.append(ikonknapp('kryss', L(['Close', 'Stäng']), () => stangKort(), { klass: 'stang', id: 'stangkort' }));
+  gomBesked(); stangKort(true); const k = el('section', 'kort in ' + (o.klass || '')), sk = el('div', 'skarm mork'); k.dataset.kort = id; const x = { id, k, sk, stangd: o.stangd }; kort = x; k.append(...[innehall(() => stangKort())].flat().filter(Boolean)); if(o.kryss) k.append(ikonknapp('kryss', L(['Close', 'Stäng']), () => stangKort(), { klass: 'stang', id: 'stangkort' }));
   sk.append(k); sk.addEventListener('click', (e) => { if(e.target === sk && o.kryss) stangKort(); }); $('#ytor').append(sk); requestAnimationFrame(() => k.classList.remove('in')); return x;
 }
 export function stangKort(snabbt){ if(!kort) return; const x = kort; kort = null; if(snabbt) x.sk.remove(); else { x.k.classList.add('in'); x.sk.style.pointerEvents = 'none'; setTimeout(() => x.sk.remove(), 180); } x.stangd?.(); setTimeout(nastaRuta, 350); }
@@ -43,7 +44,8 @@ export function nastaRuta(){ if(!KO.length || oppen() || sparr() || document.hid
 export const koLangd = () => KO.length;
 
 // ---------- små besked och belöningar som flyger till sin räknare (K17) ----------
-let tT = null; export function besked(text, ikon){ const b = $('#besked'); b.replaceChildren(...[ikon && ik(ikon, 36), el('span', '', text)].filter(Boolean)); b.classList.add('syns'); clearTimeout(tT); tT = setTimeout(() => b.classList.remove('syns'), 2600); }
+let tT = null; const gomBesked = () => $('#besked').classList.remove('syns');   // rutan får inte täcka det man just öppnade
+export function besked(text, ikon){ const b = $('#besked'); b.replaceChildren(...[ikon && ik(ikon, 36), el('span', '', text)].filter(Boolean)); b.classList.add('syns'); clearTimeout(tT); tT = setTimeout(() => b.classList.remove('syns'), 2600); }
 let luft = 0; const MAL = { mynt: '#mynt .ik', dia: '#dia .ik', glans: '#mal i', hjarta: '#niva .ik', ros: '[data-id="uppdrag"] .ik' };
 export function flyg(typ, x, y, n = 6, klart, till){
   till ||= $(MAL[typ]); const m = till?.getBoundingClientRect(); if(!m) { klart?.(); return; } n = Math.min(n, Math.max(1, 26 - luft)); let kvar = n;
