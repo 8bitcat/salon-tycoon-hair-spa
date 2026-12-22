@@ -2,24 +2,36 @@
 // lon = mynt för en behandling, tid = sekunder i stolen, bygg = byggtid i sekunder, g = glans per nöjd kund
 export const RUM = {
   klipp:   { niva: 1, pris: 0, bygg: 0, lon: 10, tid: 7, g: 1, sida: 0, rad: 0, namn: ['Hair Studio', 'Klippstudion'], arb: ['Stylist', 'Frisör'], st: ['Styling chair', 'Frisörstol'], om: ['Cuts and new hairstyles.', 'Klippning och nya frisyrer.'] },
-  tvatt:   { niva: 1, pris: 250, bygg: 5, lon: 16, tid: 6, g: 1, sida: 1, rad: 0, namn: ['Wash Corner', 'Tvätthörnan'], arb: ['Hair washer', 'Hårtvättare'], st: ['Wash chair', 'Tvättfåtölj'], om: ['Warm water and lots of foam.', 'Varmt vatten och massor av skum.'] },
-  farg:    { niva: 2, pris: 1500, bygg: 40, lon: 42, tid: 9, g: 2, sida: 0, rad: 1, namn: ['Color Bar', 'Färgbaren'], arb: ['Colorist', 'Färgare'], st: ['Color chair', 'Färgstol'], om: ['Guests leave with a new hair color.', 'Kunderna går ut med ny hårfärg.'] },
-  naglar:  { niva: 3, pris: 9000, bygg: 240, lon: 105, tid: 9, g: 3, sida: 1, rad: 1, namn: ['Nail Studio', 'Nagelstudion'], arb: ['Nail artist', 'Nageltekniker'], st: ['Nail table', 'Nagelbord'], om: ['Polish in every color.', 'Nagellack i alla färger.'] },
-  smink:   { niva: 4, pris: 45000, bygg: 900, lon: 260, tid: 9, g: 4, sida: 0, rad: 2, namn: ['Makeup Room', 'Sminkrummet'], arb: ['Makeup artist', 'Makeupartist'], st: ['Makeup mirror', 'Sminkspegel'], om: ['Mirrors with warm lights.', 'Speglar med varma lampor.'] },
-  massage: { niva: 5, pris: 180000, bygg: 1800, lon: 620, tid: 11, g: 6, sida: 1, rad: 2, namn: ['Massage', 'Massage'], arb: ['Masseur', 'Massör'], st: ['Massage table', 'Massagebänk'], om: ['Soft towels and warm stones.', 'Mjuka handdukar och varma stenar.'] },
-  bastu:   { niva: 6, pris: 650000, bygg: 3600, lon: 1450, tid: 11, g: 8, sida: 0, rad: 3, namn: ['Sauna', 'Bastun'], arb: ['Sauna host', 'Bastuvärd'], st: ['Sauna bench', 'Bastulave'], om: ['Steam rises from the hot stones.', 'Ångan stiger från de heta stenarna.'] },
-  pool:    { niva: 7, pris: 2200000, bygg: 7200, lon: 3300, tid: 11, g: 11, sida: 1, rad: 3, namn: ['Pool', 'Poolen'], arb: ['Pool host', 'Poolvärd'], st: ['Pool', 'Bassäng'], om: ['Warm, glittering water.', 'Varmt, glittrande vatten.'] },
-  hud:     { niva: 8, pris: 7000000, bygg: 10800, lon: 7200, tid: 10, g: 15, sida: 0, rad: 4, namn: ['Skin Care', 'Hudvården'], arb: ['Skin therapist', 'Hudterapeut'], st: ['Skin care chair', 'Hudvårdsstol'], om: ['Green masks and cool cucumber.', 'Gröna masker och sval gurka.'] },
-  bar:     { niva: 9, pris: 20000000, bygg: 14400, lon: 15000, tid: 9, g: 20, sida: 1, rad: 4, namn: ['Breakfast Bar', 'Frukostbaren'], arb: ['Barista', 'Barista'], st: ['Café table', 'Cafébord'], om: ['Fresh juice and warm croissants.', 'Färsk juice och varma croissanter.'] },
-  sjo:     { niva: 10, pris: 60000000, bygg: 21600, lon: 33000, tid: 12, g: 28, sida: 0, rad: 5, namn: ['Lake Deck', 'Sjöbryggan'], arb: ['Spa host', 'Spavärd'], st: ['Hot tub', 'Badtunna'], om: ['Bubbling hot tubs by the lake.', 'Bubblande badtunnor vid sjön.'] },
+  tvatt:   { niva: 1, pris: 400, bygg: 5, lon: 16, tid: 6, g: 1, sida: 1, rad: 0, namn: ['Wash Corner', 'Tvätthörnan'], arb: ['Hair washer', 'Hårtvättare'], st: ['Wash chair', 'Tvättfåtölj'], om: ['Warm water and lots of foam.', 'Varmt vatten och massor av skum.'] },
+  farg:    { niva: 2, pris: 5000, bygg: 120, lon: 42, tid: 9, g: 2, sida: 0, rad: 1, namn: ['Color Bar', 'Färgbaren'], arb: ['Colorist', 'Färgare'], st: ['Color chair', 'Färgstol'], om: ['Guests leave with a new hair color.', 'Kunderna går ut med ny hårfärg.'] },
+  naglar:  { niva: 3, pris: 45000, bygg: 600, lon: 105, tid: 9, g: 3, sida: 1, rad: 1, namn: ['Nail Studio', 'Nagelstudion'], arb: ['Nail artist', 'Nageltekniker'], st: ['Nail table', 'Nagelbord'], om: ['Polish in every color.', 'Nagellack i alla färger.'] },
+  smink:   { niva: 4, pris: 300000, bygg: 1800, lon: 260, tid: 9, g: 4, sida: 0, rad: 2, namn: ['Makeup Room', 'Sminkrummet'], arb: ['Makeup artist', 'Makeupartist'], st: ['Makeup mirror', 'Sminkspegel'], om: ['Mirrors with warm lights.', 'Speglar med varma lampor.'] },
+  massage: { niva: 5, pris: 1600000, bygg: 3600, lon: 620, tid: 11, g: 6, sida: 1, rad: 2, namn: ['Massage', 'Massage'], arb: ['Masseur', 'Massör'], st: ['Massage table', 'Massagebänk'], om: ['Soft towels and warm stones.', 'Mjuka handdukar och varma stenar.'] },
+  bastu:   { niva: 6, pris: 7000000, bygg: 7200, lon: 1450, tid: 11, g: 8, sida: 0, rad: 3, namn: ['Sauna', 'Bastun'], arb: ['Sauna host', 'Bastuvärd'], st: ['Sauna bench', 'Bastulave'], om: ['Steam rises from the hot stones.', 'Ångan stiger från de heta stenarna.'] },
+  pool:    { niva: 7, pris: 28000000, bygg: 10800, lon: 3300, tid: 11, g: 11, sida: 1, rad: 3, namn: ['Pool', 'Poolen'], arb: ['Pool host', 'Poolvärd'], st: ['Pool', 'Bassäng'], om: ['Warm, glittering water.', 'Varmt, glittrande vatten.'] },
+  hud:     { niva: 8, pris: 100000000, bygg: 18000, lon: 7200, tid: 10, g: 15, sida: 0, rad: 4, namn: ['Skin Care', 'Hudvården'], arb: ['Skin therapist', 'Hudterapeut'], st: ['Skin care chair', 'Hudvårdsstol'], om: ['Green masks and cool cucumber.', 'Gröna masker och sval gurka.'] },
+  bar:     { niva: 9, pris: 320000000, bygg: 25200, lon: 15000, tid: 9, g: 20, sida: 1, rad: 4, namn: ['Breakfast Bar', 'Frukostbaren'], arb: ['Barista', 'Barista'], st: ['Café table', 'Cafébord'], om: ['Fresh juice and warm croissants.', 'Färsk juice och varma croissanter.'] },
+  sjo:     { niva: 10, pris: 1000000000, bygg: 36000, lon: 33000, tid: 12, g: 28, sida: 0, rad: 5, namn: ['Lake Deck', 'Sjöbryggan'], arb: ['Spa host', 'Spavärd'], st: ['Hot tub', 'Badtunna'], om: ['Bubbling hot tubs by the lake.', 'Bubblande badtunnor vid sjön.'] },
 };
 export const RUMSID = Object.keys(RUM);
-// glans = det som krävs för att nå nivån. mynt/dia = gåvan när den nås
+// Utbyggnaden: en rad i taget ger två tomma ytor där spelaren väljer rum. Rad 1 finns från start.
+export const RADER = [null, { niva: 2, pris: 2500, bygg: 60 }, { niva: 4, pris: 150000, bygg: 1200 }, { niva: 6, pris: 4000000, bygg: 5400 }, { niva: 8, pris: 60000000, bygg: 14400 }];
+// glans + krav = det som behövs för att nå nivån. mynt/dia = gåvan när den nås
+// krav: ['rum', rum] byggt · ['rn', rum, nivå] · ['stol', antal] · ['pers', antal] · ['rad', antal] · ['stil', olika frisyrer] · ['dekor', utställda]
 export const NIVAER = [
-  { glans: 0, namn: ['Corner Salon', 'Hörnsalongen'] }, { glans: 30, mynt: 700, dia: 15, namn: ['Hair Salon', 'Frisörsalongen'] }, { glans: 160, mynt: 3000, dia: 15, namn: ['Nail Studio', 'Nagelstudion'] },
-  { glans: 700, mynt: 14000, dia: 20, namn: ['Beauty Salon', 'Skönhetssalongen'] }, { glans: 2800, mynt: 55000, dia: 20, namn: ['Day Spa', 'Dagspat'] }, { glans: 8500, mynt: 200000, dia: 25, namn: ['Sauna & Relax', 'Bastu och relax'] },
-  { glans: 20000, mynt: 700000, dia: 25, namn: ['Pool Club', 'Poolklubben'] }, { glans: 40000, mynt: 2200000, dia: 30, namn: ['Skin Clinic', 'Hudvårdssalongen'] }, { glans: 72000, mynt: 7000000, dia: 40, namn: ['Hotel Spa', 'Hotellspat'] }, { glans: 120000, mynt: 20000000, dia: 100, namn: ['Spa by the Lake', 'Spa vid sjön'] },
+  { glans: 0, namn: ['Corner Salon', 'Hörnsalongen'] },
+  { glans: 60, mynt: 400, dia: 10, krav: [['rum', 'tvatt'], ['stol', 3]], namn: ['Hair Salon', 'Frisörsalongen'] },
+  { glans: 500, mynt: 2500, dia: 10, krav: [['rad', 2], ['rum', 'farg'], ['pers', 5]], namn: ['Nail Studio', 'Nagelstudion'] },
+  { glans: 2500, mynt: 15000, dia: 15, krav: [['rum', 'naglar'], ['rn', 'klipp', 10], ['stol', 10]], namn: ['Beauty Salon', 'Skönhetssalongen'] },
+  { glans: 9000, mynt: 80000, dia: 15, krav: [['rad', 3], ['rum', 'smink'], ['dekor', 2]], namn: ['Day Spa', 'Dagspat'] },
+  { glans: 25000, mynt: 400000, dia: 20, krav: [['rum', 'massage'], ['rn', 'farg', 12], ['pers', 16]], namn: ['Sauna & Relax', 'Bastu och relax'] },
+  { glans: 58000, mynt: 1500000, dia: 20, krav: [['rad', 4], ['rum', 'bastu'], ['stil', 8]], namn: ['Pool Club', 'Poolklubben'] },
+  { glans: 115000, mynt: 6000000, dia: 25, krav: [['rum', 'pool'], ['rn', 'naglar', 15], ['stol', 26]], namn: ['Skin Clinic', 'Hudvårdssalongen'] },
+  { glans: 210000, mynt: 20000000, dia: 30, krav: [['rad', 5], ['rum', 'hud'], ['dekor', 8]], namn: ['Hotel Spa', 'Hotellspat'] },
+  { glans: 350000, mynt: 60000000, dia: 100, krav: [['rum', 'bar'], ['rn', 'massage', 20], ['pers', 36]], namn: ['Spa by the Lake', 'Spa vid sjön'] },
 ];
+// gränserna i 1.0 bygge 1, för att räkna om sparade spel
+export const GLANS1 = [0, 30, 160, 700, 2800, 8500, 20000, 40000, 72000, 120000];
 export const MAXRUM = 30;
 // dekor: +4 % betalt i rummet den står i. pris i mynt (× salongens inkomst per minut) eller diamanter
 export const DEKOR = {
