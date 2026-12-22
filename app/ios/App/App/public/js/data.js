@@ -17,33 +17,40 @@ export const RUMSID = Object.keys(RUM);
 // Utbyggnaden: en rad i taget ger två tomma ytor där spelaren väljer rum. Rad 1 finns från start.
 export const RADER = [null, { niva: 2, pris: 2500, bygg: 60 }, { niva: 4, pris: 150000, bygg: 1200 }, { niva: 6, pris: 4000000, bygg: 5400 }, { niva: 8, pris: 60000000, bygg: 14400 }];
 // glans + krav = det som behövs för att nå nivån. mynt/dia = gåvan när den nås
-// krav: ['rum', rum] byggt · ['rn', rum, nivå] · ['stol', antal] · ['pers', antal] · ['rad', antal] · ['stil', olika frisyrer] · ['dekor', utställda]
+// krav: ['rum', rum] byggt · ['rn', rum, nivå] · ['stol', antal] · ['pers', antal] · ['rad', antal] · ['stil', olika frisyrer] · ['dekor', utställda] · ['prov', sak man gör (gaster.js), antal]
 export const NIVAER = [
   { glans: 0, namn: ['Corner Salon', 'Hörnsalongen'] },
-  { glans: 60, mynt: 400, dia: 10, krav: [['rum', 'tvatt'], ['stol', 3]], namn: ['Hair Salon', 'Frisörsalongen'] },
-  { glans: 500, mynt: 2500, dia: 10, krav: [['rad', 2], ['rum', 'farg'], ['pers', 5]], namn: ['Nail Studio', 'Nagelstudion'] },
-  { glans: 2500, mynt: 15000, dia: 15, krav: [['rum', 'naglar'], ['rn', 'klipp', 10], ['stol', 10]], namn: ['Beauty Salon', 'Skönhetssalongen'] },
-  { glans: 9000, mynt: 80000, dia: 15, krav: [['rad', 3], ['rum', 'smink'], ['dekor', 2]], namn: ['Day Spa', 'Dagspat'] },
-  { glans: 25000, mynt: 400000, dia: 20, krav: [['rum', 'massage'], ['rn', 'farg', 12], ['pers', 16]], namn: ['Sauna & Relax', 'Bastu och relax'] },
-  { glans: 58000, mynt: 1500000, dia: 20, krav: [['rad', 4], ['rum', 'bastu'], ['stil', 8]], namn: ['Pool Club', 'Poolklubben'] },
-  { glans: 125000, mynt: 6000000, dia: 25, krav: [['rum', 'pool'], ['rn', 'naglar', 15], ['stol', 26]], namn: ['Skin Clinic', 'Hudvårdssalongen'] },
-  { glans: 240000, mynt: 20000000, dia: 30, krav: [['rad', 5], ['rum', 'hud'], ['dekor', 8]], namn: ['Hotel Spa', 'Hotellspat'] },
-  { glans: 420000, mynt: 60000000, dia: 100, krav: [['rum', 'bar'], ['rn', 'massage', 20], ['pers', 36]], namn: ['Spa by the Lake', 'Spa vid sjön'] },
+  { glans: 60, mynt: 400, dia: 10, krav: [['rum', 'tvatt'], ['stol', 3], ['prov', 'spegel', 2]], namn: ['Hair Salon', 'Frisörsalongen'] },
+  { glans: 500, mynt: 2500, dia: 10, krav: [['rad', 2], ['rum', 'farg'], ['pers', 5], ['prov', 'ratt', 3]], namn: ['Nail Studio', 'Nagelstudion'] },
+  { glans: 2500, mynt: 15000, dia: 15, krav: [['rum', 'naglar'], ['rn', 'klipp', 10], ['stol', 10], ['prov', 'sar', 3]], namn: ['Beauty Salon', 'Skönhetssalongen'] },
+  { glans: 9000, mynt: 80000, dia: 15, krav: [['rad', 3], ['rum', 'smink'], ['dekor', 2], ['prov', 'rusp', 12]], namn: ['Day Spa', 'Dagspat'] },
+  { glans: 25000, mynt: 400000, dia: 20, krav: [['rum', 'massage'], ['rn', 'farg', 12], ['pers', 16], ['prov', 'svit', 3]], namn: ['Sauna & Relax', 'Bastu och relax'] },
+  { glans: 58000, mynt: 1500000, dia: 20, krav: [['rad', 4], ['rum', 'bastu'], ['stil', 8], ['prov', 'brud', 4]], namn: ['Pool Club', 'Poolklubben'] },
+  { glans: 125000, mynt: 6000000, dia: 25, krav: [['rum', 'pool'], ['rn', 'naglar', 15], ['stol', 26], ['prov', 'allt', 4]], namn: ['Skin Clinic', 'Hudvårdssalongen'] },
+  { glans: 240000, mynt: 20000000, dia: 30, krav: [['rad', 5], ['rum', 'hud'], ['dekor', 8], ['prov', 'stjarna', 5]], namn: ['Hotel Spa', 'Hotellspat'] },
+  { glans: 420000, mynt: 60000000, dia: 100, krav: [['rum', 'bar'], ['rn', 'massage', 20], ['pers', 36], ['prov', 'rusp', 20]], namn: ['Spa by the Lake', 'Spa vid sjön'] },
 ];
 // gränserna i 1.0 bygge 1, för att räkna om sparade spel
 export const GLANS1 = [0, 30, 160, 700, 2800, 8500, 20000, 40000, 72000, 120000];
 export const MAXRUM = 30;
-// dekor: +4 % betalt i rummet den står i. pris i mynt (× salongens inkomst per minut) eller diamanter
+// dekor: varje sak gör något eget i rummet den står i. pris i mynt (× salongens inkomst per minut) eller diamanter
+// ef: ['lon', %] mer betalt · ['fart', %] snabbare · ['glans', %] mer glans · ['dricks', %] chans till dubbelt · i hela salongen: ['spegel', %] oftare spegelkunder · ['borta', %] mer när man är borta
 export const DEKOR = {
-  monstera: { min: 2, namn: ['Monstera', 'Monstera'] }, tavla: { min: 2, namn: ['Meadow painting', 'Ängstavla'] }, lampa: { min: 3, namn: ['Floor lamp', 'Golvlampa'] }, hylla: { min: 3, namn: ['Bottle shelf', 'Flaskhylla'] },
-  palm: { min: 5, namn: ['Little palm', 'Liten palm'] }, hjartan: { min: 5, namn: ['Wall hearts', 'Vägghjärtan'] }, rosor: { min: 8, namn: ['Rose pot', 'Rosenkruka'] }, klocka: { min: 8, namn: ['Wall clock', 'Väggklocka'] },
-  katt: { dia: 60, namn: ['Salon cat', 'Salongskatten'] }, neon: { dia: 60, namn: ['Neon sign', 'Neonskylt'] }, fontan: { dia: 120, namn: ['Fountain', 'Fontän'] }, guldspegel: { dia: 120, namn: ['Golden mirror', 'Guldspegel'] },
-  guldpalm: { kop: 'startpaket', namn: ['Golden palm', 'Guldpalm'] },
-  tarta: { tema: 0, namn: ['Wedding cake', 'Bröllopstårta'] }, baage: { tema: 0, namn: ['Flower arch', 'Blomsterbåge'] }, duvor: { tema: 0, namn: ['White doves', 'Vita duvor'] },
-  parasoll: { tema: 1, namn: ['Parasol', 'Parasoll'] }, ananas: { tema: 1, namn: ['Giant pineapple', 'Jätteananas'] }, surf: { tema: 1, namn: ['Surfboard', 'Surfbräda'] },
-  gran: { tema: 2, namn: ['Glittering tree', 'Glittergran'] }, lyktor: { tema: 2, namn: ['Lanterns', 'Lyktor'] }, krans: { tema: 2, namn: ['Winter wreath', 'Vinterkrans'] },
-  korsbar: { tema: 3, namn: ['Cherry tree', 'Körsbärsträd'] }, tehylla: { tema: 3, namn: ['Tea table', 'Tebord'] }, solfjader: { tema: 3, namn: ['Silk fan', 'Sidensolfjäder'] },
+  monstera: { min: 2, ef: ['lon', 5], namn: ['Monstera', 'Monstera'] }, tavla: { min: 2, ef: ['glans', 15], namn: ['Meadow painting', 'Ängstavla'] }, lampa: { min: 3, ef: ['fart', 6], namn: ['Floor lamp', 'Golvlampa'] }, hylla: { min: 3, ef: ['dricks', 6], namn: ['Bottle shelf', 'Flaskhylla'] },
+  palm: { min: 5, ef: ['lon', 7], namn: ['Little palm', 'Liten palm'] }, hjartan: { min: 5, ef: ['glans', 20], namn: ['Wall hearts', 'Vägghjärtan'] }, rosor: { min: 8, ef: ['dricks', 8], namn: ['Rose pot', 'Rosenkruka'] }, klocka: { min: 8, ef: ['fart', 8], namn: ['Wall clock', 'Väggklocka'] },
+  katt: { dia: 60, ef: ['dricks', 12], namn: ['Salon cat', 'Salongskatten'] }, neon: { dia: 60, ef: ['spegel', 15], namn: ['Neon sign', 'Neonskylt'] }, fontan: { dia: 120, ef: ['fart', 12], namn: ['Fountain', 'Fontän'] }, guldspegel: { dia: 120, ef: ['spegel', 25], namn: ['Golden mirror', 'Guldspegel'] },
+  foto: { stam: 1, ef: ['dricks', 10], namn: ['Photo of a regular', 'Foto av en stamkund'] },
+  guldpalm: { kop: 'startpaket', ef: ['lon', 12], namn: ['Golden palm', 'Guldpalm'] },
+  tarta: { tema: 0, ef: ['glans', 25], namn: ['Wedding cake', 'Bröllopstårta'] }, baage: { tema: 0, ef: ['spegel', 15], namn: ['Flower arch', 'Blomsterbåge'] }, duvor: { tema: 0, ef: ['dricks', 10], namn: ['White doves', 'Vita duvor'] },
+  parasoll: { tema: 1, ef: ['lon', 9], namn: ['Parasol', 'Parasoll'] }, ananas: { tema: 1, ef: ['dricks', 10], namn: ['Giant pineapple', 'Jätteananas'] }, surf: { tema: 1, ef: ['fart', 10], namn: ['Surfboard', 'Surfbräda'] },
+  gran: { tema: 2, ef: ['glans', 25], namn: ['Glittering tree', 'Glittergran'] }, lyktor: { tema: 2, ef: ['borta', 8], namn: ['Lanterns', 'Lyktor'] }, krans: { tema: 2, ef: ['lon', 9], namn: ['Winter wreath', 'Vinterkrans'] },
+  korsbar: { tema: 3, ef: ['glans', 25], namn: ['Cherry tree', 'Körsbärsträd'] }, tehylla: { tema: 3, ef: ['borta', 8], namn: ['Tea table', 'Tebord'] }, solfjader: { tema: 3, ef: ['fart', 10], namn: ['Silk fan', 'Sidensolfjäder'] },
 };
+// [vägg, golv] som passar ihop i samma rum: +10 % betalt
+export const PAR = [['tavla', 'monstera'], ['klocka', 'lampa'], ['hjartan', 'rosor'], ['hylla', 'palm'], ['neon', 'katt'], ['guldspegel', 'fontan'], ['guldspegel', 'guldpalm'], ['duvor', 'tarta'], ['duvor', 'baage'], ['surf', 'ananas'], ['surf', 'parasoll'], ['krans', 'gran'], ['krans', 'lyktor'], ['solfjader', 'korsbar'], ['solfjader', 'tehylla']];
+export const PARLON = 10, EFTEXT = { lon: ['+{0}% pay', '+{0} % betalt'], fart: ['{0}% faster', '{0} % snabbare'], glans: ['+{0}% sparkle', '+{0} % glans'], dricks: ['{0}% chance of a tip', '{0} % chans till dricks'], spegel: ['+{0}% mirror guests', '+{0} % spegelkunder'], borta: ['+{0}% while away', '+{0} % när du är borta'] };
+// rummens möbler byts ut vid de här nivåerna
+export const MOBELNIVA = [5, 10, 15, 20, 30], mobelsteg = (n) => MOBELNIVA.filter((x) => n >= x).length;
 export const TEMAN = [
   { namn: ['Wedding Week', 'Bröllopsveckan'], steg: ['duvor', 'tarta', 'baage'] }, { namn: ['Summer Look', 'Sommarlook'], steg: ['surf', 'ananas', 'parasoll'] },
   { namn: ['Cozy Winter', 'Vintermys'], steg: ['krans', 'lyktor', 'gran'] }, { namn: ['Cherry Blossom', 'Körsbärsblom'], steg: ['solfjader', 'tehylla', 'korsbar'] },

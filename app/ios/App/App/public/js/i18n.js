@@ -31,6 +31,7 @@ export function setLang(l) {
 }
 export function L(p, ...a) {
   let s = Array.isArray(p) ? (LANG === 'sv' ? p[1] : LANG === 'en' ? p[0] : D[p[0]] ?? p[0]) : String(p ?? '');
+  s = s.replace(/(\d) (?=\d{3})/g, '$1\u00a0');
   a.forEach((v, i) => { s = s.split(`{${i}}`).join(String(v)); });
   return s;
 }

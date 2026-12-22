@@ -46,13 +46,18 @@ function vagg(P, x0, y0, w, t, lyx){
   for(let x = 3; x < w - 5; x += 12){ P.ram(x0 + x, y0 + 21, 9, 5, p[2]); P.rect(x0 + x, y0 + 25, 9, 1, p[0]); }
   P.rect(x0, y0 + 27, w, 1, p[3]);
 }
-export function rumsbild(k, lyx = false){
-  return minns('r' + k + (lyx ? 1 : 0), () => {
+const vimpel = (P, x0, y, w) => { for(let x = 0; x < w; x++) P.px(x0 + x, y + Math.round(Math.sin((x % 24) / 24 * Math.PI) * 2), V[2]); for(let x = 2, i = 0; x < w - 4; x += 6, i++){ const c = [0xe8604c, 0xf6d050, 0x7cc4a4, 0x5a90dc][i % 4], d = Math.round(Math.sin((x % 24) / 24 * Math.PI) * 2) + 1; P.rect(x0 + x, y + d, 4, 1, c); P.rect(x0 + x, y + d + 1, 3, 1, c); P.rect(x0 + x + 1, y + d + 2, 1, 2, c); } };
+export function rumsbild(k, lyx = false, nt = 0){
+  return minns('r' + k + (lyx ? 1 : 0) + nt, () => {
     const P = Pix(RB, RH), t = TEMA[k];
-    if(k === 'sjo'){ golv(P, 0, 0, RB, RH, t, false); return P.canvas(); }
+    if(k === 'sjo'){ golv(P, 0, 0, RB, RH, t, false); if(nt >= 1) for(const x of [2, 69]){ P.rect(x, 8, 3, 14, TR[3]); P.rect(x - 1, 3, 5, 6, GU[1]); P.rect(x, 4, 3, 4, 0xfffaf2); } if(nt >= 3) vimpel(P, 6, 5, 62); return P.canvas(); }
     vagg(P, 0, 0, RB, t, lyx); golv(P, 0, VAGG, RB, RH - VAGG - 3, t, lyx && k !== 'pool' && k !== 'bastu');
     P.rect(0, RH - 3, RB, 3, 0x8a5a4c); P.rect(0, RH - 3, RB, 1, 0xb07c68); P.rect(0, RH - 1, RB, 1, 0x5c3630);
     if(k === 'bastu') for(let y = 4; y < 27; y += 4){ P.rect(0, y, RB, 1, 0xa87440); P.rect(0, y + 1, RB, 1, 0xf0c488); }
+    // finare för varje möbelsteg: vägglampor, matta, vimplar, guldlist och ett mönstrat golv
+    const p = t.panel; if(nt >= 2 && k !== 'pool'){ P.rect(8, 36, 58, 60, p[1]); P.ram(8, 36, 58, 60, nt >= 4 ? GU[2] : p[3]); P.ram(10, 38, 54, 56, nt >= 4 ? GU[1] : p[0]); for(let y = 42; y < 92; y += 8) for(let x = 14 + (y >> 3) % 2 * 5; x < 62; x += 10){ P.px(x, y, p[0]); P.px(x + 1, y + 1, p[0]); P.px(x - 1, y + 1, p[0]); P.px(x, y + 2, p[0]); } if(nt >= 4) for(let y = 37; y < 96; y += 3){ P.px(7, y, GU[1]); P.px(66, y, GU[1]); } }
+    if(nt >= 1) for(const x of [2, 68]){ P.rect(x, 9, 4, 5, 0xfff0a0); P.rect(x, 9, 4, 1, 0xffffff); P.rect(x + 1, 14, 2, 3, GU[2]); P.px(x + 1, 7, 0xfff4c8); P.px(x + 2, 7, 0xfff4c8); }
+    if(nt >= 3) vimpel(P, 0, 4, RB); if(nt >= 4){ P.rect(0, 18, RB, 1, GU[1]); P.rect(0, 19, RB, 1, GU[2]); } if(nt >= 5) for(const [x, y] of [[3, 32], [68, 32], [3, 95], [68, 95]]){ P.rect(x, y + 1, 4, 2, GU[1]); P.rect(x + 1, y, 2, 4, GU[1]); P.px(x + 1, y + 1, GU[0]); }
     return P.canvas();
   });
 }
@@ -93,8 +98,19 @@ export const stallning = () => minns('stallning', () => bild(70, 74, (P) => {
 }));
 
 // ---------- stationerna: bilden 36×44, golvlinjen (kundens fötter) på rad 40. bak = ritas före kunden, fram = efter ----------
-const spegel = (P, x, y, w, h, guld) => { const f = guld ? GU : ROSA; P.rect(x, y + 2, w, h - 4, f[1]); P.rect(x + 2, y, w - 4, h, f[1]); P.rect(x + 2, y, w - 5, 1, f[0]); P.rect(x, y + 2, 1, h - 5, f[0]); P.rect(x + w - 1, y + 2, 1, h - 4, f[2]); P.rect(x + 2, y + 2, w - 4, h - 4, 0xb8dce8); P.linje(x + 3, y + h - 6, x + w - 6, y + 3, 0xe8f8fc); P.linje(x + 4, y + h - 5, x + w - 5, y + 4, 0xe8f8fc); P.rect(x + 2, y + h - 3, w - 4, 1, 0x8cb8cc); };
-const stol = (P, x, y, f) => { P.rect(x + 6, y + 14, 3, 5, KROM[2]); P.rect(x + 6, y + 14, 1, 5, KROM[0]); P.ellips(x + 7, y + 19, 6, 1, KROM[1]); P.rect(x + 2, y + 20, 11, 1, KROM[2]); P.rect(x, y, 15, 13, f[1]); P.rect(x + 1, y - 1, 13, 1, f[1]); P.rect(x + 1, y, 13, 1, f[0]); P.rect(x, y, 1, 12, f[0]); P.rect(x + 14, y + 1, 1, 12, f[2]); P.rect(x, y + 12, 15, 3, f[2]); };
+let NT = 0;   // möbelsteget som ritas just nu (0–5, data.js MOBELNIVA)
+const spegel = (P, x, y, w, h, guld) => { if(NT >= 1) for(const [a, b] of [[x - 2, y + 3], [x + w, y + 3], [x - 2, y + h - 7], [x + w, y + h - 7]]){ P.rect(a, b, 2, 2, 0xfff0a0); P.px(a, b, 0xffffff); } const f = guld ? GU : ROSA; P.rect(x, y + 2, w, h - 4, f[1]); P.rect(x + 2, y, w - 4, h, f[1]); P.rect(x + 2, y, w - 5, 1, f[0]); P.rect(x, y + 2, 1, h - 5, f[0]); P.rect(x + w - 1, y + 2, 1, h - 4, f[2]); P.rect(x + 2, y + 2, w - 4, h - 4, 0xb8dce8); P.linje(x + 3, y + h - 6, x + w - 6, y + 3, 0xe8f8fc); P.linje(x + 4, y + h - 5, x + w - 5, y + 4, 0xe8f8fc); P.rect(x + 2, y + h - 3, w - 4, 1, 0x8cb8cc); };
+const stol = (P, x, y, f) => { P.rect(x + 6, y + 14, 3, 5, KROM[2]); P.rect(x + 6, y + 14, 1, 5, KROM[0]); P.ellips(x + 7, y + 19, 6, 1, KROM[1]); P.rect(x + 2, y + 20, 11, 1, KROM[2]); P.rect(x, y, 15, 13, f[1]); P.rect(x + 1, y - 1, 13, 1, f[1]); P.rect(x + 1, y, 13, 1, f[0]); P.rect(x, y, 1, 12, f[0]); P.rect(x + 14, y + 1, 1, 12, f[2]); P.rect(x, y + 12, 15, 3, f[2]);
+  if(NT >= 1){ P.rect(x + 3, y - 3, 9, 4, V[0]); P.rect(x + 3, y - 3, 9, 1, 0xffffff); P.rect(x + 3, y, 9, 1, V[2]); } if(NT >= 2) for(const a of [x - 2, x + 14]){ P.rect(a, y + 6, 3, 7, f[2]); P.rect(a, y + 6, 3, 2, f[0]); }
+  if(NT >= 3){ P.rect(x, y + 13, 15, 1, GU[1]); for(const [a, b] of [[4, 4], [10, 4], [7, 7]]) P.px(x + a, y + b, GU[0]); } if(NT >= 5){ P.rect(x + 5, y - 5, 5, 2, GU[1]); P.px(x + 5, y - 6, GU[0]); P.px(x + 7, y - 6, GU[0]); P.px(x + 9, y - 6, GU[0]); } };
+// rum utan stol får egna saker: handdukar, badankor, ljus och guldkant
+const anka = (P, x, y) => { P.rect(x, y + 2, 5, 3, GU[1]); P.rect(x + 3, y, 3, 3, GU[1]); P.px(x + 4, y + 1, 0x2a1c1e); P.px(x + 6, y + 1, 0xe8604c); P.px(x, y + 1, GU[1]); }, ljus = (P, x, y) => { P.rect(x, y, 3, 5, V[0]); P.rect(x, y + 4, 3, 1, V[2]); P.px(x + 1, y - 1, 0xf6d050); P.px(x + 1, y - 2, 0xe8604c); };
+const EXTRA = {
+  massage(P, t){ if(t >= 1){ P.ellips(4, 23, 1, 1, 0xffc4cc); P.px(4, 23, 0xf6d050); } if(t >= 2) ljus(P, 31, 21); if(t >= 3) P.rect(1, 32, 34, 1, GU[1]); if(t >= 5) for(let x = 5; x < 32; x += 5) P.rect(x, 34, 1, 2, GU[1]); },
+  bastu(P, t){ if(t >= 1){ P.rect(27, 9, 7, 3, V[0]); P.rect(27, 9, 7, 1, 0xffffff); P.rect(29, 9, 1, 3, 0xe88a9a); } if(t >= 2){ P.rect(14, 8, 5, 4, TR[1]); P.rect(14, 8, 5, 1, TR[0]); P.linje(18, 8, 22, 4, TR[2]); } if(t >= 3){ P.rect(1, 12, 34, 1, GU[1]); P.rect(1, 26, 34, 1, GU[1]); } if(t >= 5){ P.rect(2, 20, 9, 1, GU[1]); P.rect(2, 28, 9, 1, GU[2]); } },
+  pool(P, t){ if(t >= 1) anka(P, 5, 22); if(t >= 2){ P.ellips(27, 25, 4, 3, 0xe8604c); P.ellips(27, 25, 2, 1, VT[1]); P.rect(23, 25, 2, 1, V[0]); P.rect(30, 25, 2, 1, V[0]); } if(t >= 3){ P.rect(0, 12, 36, 1, GU[1]); P.rect(0, 39, 36, 1, GU[2]); } if(t >= 5) for(const x of [0, 33]){ P.rect(x, 8, 3, 4, GU[1]); P.px(x + 1, 7, GU[0]); } },
+  sjo(P, t){ if(t >= 1) anka(P, 24, 19); if(t >= 2) for(const [x, y] of [[8, 24], [14, 19], [27, 25]]) P.rect(x, y, 2, 1, 0xffc4d4); if(t >= 3) for(let a = 0; a < 40; a++) P.px(18 + Math.round(Math.cos(a * .157) * 16), 23 + Math.round(Math.sin(a * .157) * 9), GU[1]); if(t >= 5) for(const x of [1, 34]) P.rect(x, 12, 1, 8, GU[1]); },
+};
 const STN = {
   klipp: { bak(P, g){ spegel(P, 10, 0, 16, 20, g); P.rect(4, 19, 28, 5, V[1]); P.rect(4, 19, 28, 1, V[0]); P.rect(4, 23, 28, 1, V[2]); P.rect(6, 14, 3, 5, 0x7cc4a4); P.px(7, 13, V[0]); P.rect(27, 15, 2, 4, 0xe8604c); P.rect(30, 16, 2, 3, GU[1]); stol(P, 10, 22, g ? GU : ROSA); }, sx: 18, sy: 38, px: 33 },
   tvatt: { bak(P, g){ P.rect(8, 4, 20, 11, V[0]); P.rect(8, 4, 20, 2, 0xffffff); P.rect(11, 7, 14, 6, 0xa8dce8); P.rect(11, 7, 14, 1, 0x7cb8c8); P.rect(8, 14, 20, 2, V[2]); P.rect(16, 0, 3, 5, KROM[1]); P.rect(16, 0, 7, 2, KROM[1]); P.rect(21, 2, 2, 4, 0x8cd4ec); P.rect(16, 0, 1, 5, KROM[0]); stol(P, 10, 21, g ? GU : MINT); P.rect(3, 9, 4, 7, 0xe88a9a); P.rect(4, 7, 2, 2, V[0]); }, sx: 18, sy: 38, px: 33 },
@@ -113,7 +129,9 @@ const STN = {
     fram(P){ for(let x = -16; x <= 16; x++){ const y = Math.round(Math.sqrt(1 - (x * x) / 272) * 9); P.rect(18 + x, 23 + y - 2, 1, 14, x % 6 === 0 ? TR[3] : x < -8 ? TR[0] : TR[1]); P.px(18 + x, 23 + y - 2, TR[0]); P.px(18 + x, 23 + y + 3, KROM[2]); P.px(18 + x, 23 + y + 8, KROM[2]); } P.ellips(18, 26, 9, 2, VT[1], .85); P.rect(12, 25, 4, 1, 0xe8fcff); P.rect(20, 27, 4, 1, 0xe8fcff); }, sx: 18, sy: 40, px: 34, py: 42 },
 };
 export const STATION = STN;
-export const station = (k, del, guld) => STN[k][del] ? minns(`s${k}.${del}.${guld ? 1 : 0}`, () => bild(36, 46, (P) => STN[k][del](P, guld))) : null;
+export const station = (k, del, guld, t = 0) => STN[k][del] ? minns(`s${k}.${del}.${guld ? 1 : 0}.${t}`, () => { NT = t; const b = bild(36, 46, (P) => { STN[k][del](P, guld); if(del === 'bak') EXTRA[k]?.(P, t); }); NT = 0; return b; }) : null;
+// ett helt rum som bild, för kortet «före och efter»
+export const rumsmini = (k, t, lyx, st) => minns(`m${k}.${t}.${lyx ? 1 : 0}.${st.join('')}`, () => { const c = document.createElement('canvas'); c.width = RB; c.height = RH; const g = c.getContext('2d'); g.drawImage(rumsbild(k, lyx, t), 0, 0); for(let i = 0; i < 4; i++) if(st[i]) for(const d of ['bak', 'fram']){ const b = station(k, d, lyx || t >= 4, t); if(b) g.drawImage(b, 1 + (i % 2) * 36, 15 + (i >> 1) * 40); } return c; });
 
 // ---------- receptionens möbler ----------
 export const disk = (lyx) => minns('disk' + (lyx ? 1 : 0), () => bild(44, 28, (P) => {
@@ -138,6 +156,7 @@ const DEK = {
   klocka: ['vagg', (P) => { P.ellips(10, 8, 6, 6, TR[2]); P.ellips(10, 8, 5, 5, V[0]); P.linje(10, 8, 10, 5, 0x2a1c1e); P.linje(10, 8, 12, 9, 0xe8604c); for(const [x, y] of [[10, 4], [14, 8], [10, 12], [6, 8]]) P.px(x, y, ST[2]); }],
   neon: ['vagg', (P) => { P.rect(1, 2, 18, 12, 0x4a3048); P.rect(1, 2, 18, 1, 0x6c4c68); P.linje(4, 11, 9, 4, 0xff9ab4); P.linje(9, 11, 4, 4, 0xff9ab4); P.ellips(4, 12, 1, 1, 0xffd0dc); P.ellips(9, 12, 1, 1, 0xffd0dc); P.rect(12, 5, 5, 1, 0x9cf0d4); P.rect(12, 8, 4, 1, 0x9cf0d4); P.rect(12, 11, 5, 1, 0x9cf0d4); }],
   hylla: ['vagg', (P) => { P.rect(1, 11, 18, 2, TR[1]); P.rect(1, 11, 18, 1, TR[0]); P.rect(3, 5, 3, 6, MINT[1]); P.px(4, 4, V[0]); P.rect(7, 7, 3, 4, ROSA[1]); P.rect(11, 4, 2, 7, GU[1]); P.ellips(16, 9, 2, 2, PAL.gras[2]); P.px(15, 7, PAL.gras[0]); }],
+  foto: ['vagg', (P) => { P.rect(3, 1, 14, 14, GU[2]); P.rect(3, 1, 14, 1, GU[0]); P.rect(5, 3, 10, 10, 0xb4e4cc); P.ellips(10, 7, 3, 3, 0x74401f); P.rect(8, 7, 5, 4, 0xf0b890); P.px(8, 8, 0x2c2024); P.px(11, 8, 0x2c2024); P.rect(9, 10, 2, 1, 0xb05048); P.rect(6, 11, 8, 2, 0xe88a9a); P.rect(14, 11, 2, 2, 0xe8604c); P.px(15, 13, 0xe8604c); }],
   guldspegel: ['vagg', (P) => { P.ellips(10, 8, 7, 7, GU[1]); P.ellips(9, 7, 6, 6, GU[0]); P.ellips(10, 8, 5, 5, 0xb8dce8); P.linje(7, 10, 11, 5, 0xffffff); P.px(10, 0, GU[2]); }],
   // veckans teman
   tarta: ['golv', (P) => { P.rect(3, 19, 14, 4, TR[1]); P.rect(4, 14, 12, 5, V[0]); P.rect(6, 9, 8, 5, V[0]); P.rect(8, 5, 4, 4, V[0]); for(const [y, x, w] of [[14, 4, 12], [9, 6, 8], [5, 8, 4]]) for(let i = 0; i < w; i += 2) P.px(x + i, y, ROSA[1]); P.rect(9, 2, 2, 3, 0xe8604c); P.px(9, 1, 0xffffff); }],
@@ -153,6 +172,15 @@ const DEK = {
   tehylla: ['golv', (P) => { P.rect(2, 15, 16, 3, TR[1]); P.rect(2, 15, 16, 1, TR[0]); P.rect(3, 18, 2, 5, TR[3]); P.rect(15, 18, 2, 5, TR[3]); P.ellips(9, 11, 4, 3, MINT[1]); P.px(7, 9, MINT[0]); P.linje(13, 11, 15, 9, MINT[2]); P.px(9, 7, MINT[2]); P.rect(14, 13, 3, 2, V[0]); P.px(8, 5, V[1]); P.px(9, 4, V[1]); }],
   solfjader: ['vagg', (P) => { for(let a = 0; a <= 16; a++){ const t = Math.PI * a / 16; P.linje(10, 13, 10 - Math.cos(t) * 9, 13 - Math.sin(t) * 10, a % 2 ? ROSA[1] : ROSA[0]); } P.ellips(10, 7, 2, 1, V[0]); P.px(10, 13, GU[2]); }],
 };
+// möbelserierna: rummets egen huvudfärg (den vanligaste nyansen som inte är trä eller guld) byter ton, resten är orört
+const FARGAT = new WeakMap(), HUVUD = {}, nyansAv = (r, g, b) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), v = mx - mn; return [v ? (60 * (mx === r ? (g - b) / v : mx === g ? 2 + (b - r) / v : 4 + (r - g) / v) + 360) % 360 : 0, (mx + mn) / 2, v]; };
+function huvud(k){ if(HUVUD[k] != null) return HUVUD[k]; const H = new Float64Array(24); for(const b of [station(k, 'bak'), rumsbild(k)]){ const p = b.getContext('2d').getImageData(0, 0, b.width, b.height).data; for(let i = 0; i < p.length; i += 4){ if(!p[i + 3]) continue; const [h, , v] = nyansAv(p[i] / 255, p[i + 1] / 255, p[i + 2] / 255); if(v > .1 && !(h > 16 && h < 65)) H[Math.floor(h / 15)] += v * (b.width === 36 ? 3 : 1); } } let m = 0, bast = -1; for(let i = 0; i < 24; i++){ const s = H[(i + 23) % 24] + H[i] * 1.5 + H[(i + 1) % 24]; if(s > bast){ bast = s; m = i; } } return HUVUD[k] = m * 15 + 7; }
+export function farga(b, nyans, k){ if(!nyans || !b) return b; const bas = huvud(k); let m = FARGAT.get(b); if(!m) FARGAT.set(b, m = {}); if(m[nyans]) return m[nyans]; const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const g = c.getContext('2d'); g.drawImage(b, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+  for(let i = 0; i < p.length; i += 4){ if(!p[i + 3]) continue; const [h, l, v] = nyansAv(p[i] / 255, p[i + 1] / 255, p[i + 2] / 255), s = v / (1 - Math.abs(2 * l - 1) || 1), av = Math.abs((h - bas + 540) % 360 - 180); if(v < .05 || l < .28 || av > 30 || h > 17 && h < 60) continue;
+    const S = Math.min(1, s * (nyans === 40 ? 1.05 : .8)), C = (1 - Math.abs(2 * l - 1)) * S, q = nyans / 60, X = C * (1 - Math.abs(q % 2 - 1)), M = l - C / 2, [a, e, f] = q < 1 ? [C, X, 0] : q < 2 ? [X, C, 0] : q < 3 ? [0, C, X] : q < 4 ? [0, X, C] : q < 5 ? [X, 0, C] : [C, 0, X]; p[i] = (a + M) * 255; p[i + 1] = (e + M) * 255; p[i + 2] = (f + M) * 255; }
+  g.putImageData(d, 0, 0); return m[nyans] = c; }
+// stranden: gräset blir sand
+const SAND = new WeakMap(); export function sand(b){ let c = SAND.get(b); if(c) return c; c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const g = c.getContext('2d'); g.drawImage(b, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), p = d.data; for(let i = 0; i < p.length; i += 4){ const [h, l] = nyansAv(p[i] / 255, p[i + 1] / 255, p[i + 2] / 255); if(p[i + 3] && h > 62 && h < 150){ const q = Math.min(1, .62 + l * .55); p[i] = 250 * q; p[i + 1] = 222 * q; p[i + 2] = 168 * q; } } g.putImageData(d, 0, 0); SAND.set(b, c); return c; }
 export const DEKORTYP = (k) => DEK[k]?.[0];
 export const dekor = (k) => minns('d' + k, () => bild(22, 26, (P) => { const Q = Pix(20, 24); DEK[k][1](Q); for(let y = 0; y < 24; y++) for(let x = 0; x < 20; x++){ const c = Q.get(x, y); if(c >= 0) P.px(x + 1, y + 1, c); } }));
 
