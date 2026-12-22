@@ -90,4 +90,5 @@ Carl: «allt ska göras». 39 av 42 är byggda. p5, p6 och p7 väntar på att 1.
 - **Tempot** (tools/sim.mjs): nivå 10 dag 17 efter 472 aktiva minuter (bygge 3: dag 18, 463 min).
 - **Rättat under bygget:** kunder som väntade på varandras stolar kunde låsa salongen. Provet `tools/lasning.mjs` låser 0 av 120 slumpade salonger.
 - **Prov:** menyer på 15 språk, guide, spela, utbygg, lange, kop, gaster och strand är godkända. i18n-koll 0 fel. Likhet högst 7 %.
-  `tools/apa.cjs` (slumptryck) kraschade en gång av fyra utan att felet fångades. De tre andra körningarna gav inga fel.
+  `tools/apa.cjs` (slumptryck) kraschade ibland, eftersom resan till stranden laddar om sidan. Provet väntar nu in omladdningen: 4 av 4 körningar godkända.
+- **TestFlight:** bygge 4 VALID 22 dec 21:08. Köpet `tema` är skapat i App Store Connect men inte inskickat.
