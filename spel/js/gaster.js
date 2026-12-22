@@ -36,6 +36,12 @@ export const KLADSEL = [{ dia: 0, namn: ['Work apron', 'Arbetsförkläde'] }, { 
 export const SERIER = { hav: { dia: 150, nyans: 205, namn: ['Ocean', 'Havet'] }, syren: { dia: 250, nyans: 272, namn: ['Lilac garden', 'Syrenträdgården'] }, honung: { dia: 400, nyans: 40, namn: ['Honey', 'Honung'] } }, SERIELON = 5;
 // proven: vad man gör för nästa nivå. svit och rusp räknas som bästa försök, resten läggs ihop
 export const PROV = { spegel: { ikon: 'spegel', text: ['Style {0} guests at the mirror', 'Styla {0} kunder vid spegeln'] }, ratt: { ikon: 'hjarta', text: ['Give {0} guests just the style they want', 'Ge {0} kunder precis den stil de vill ha'] }, sar: { ikon: 'glans', text: ['Help {0} special guests in time', 'Hjälp {0} särskilda kunder i tid'] }, svit: { ikon: 'hjarta', text: ['{0} perfect styles in a row', '{0} perfekta stilar i rad'] }, brud: { ikon: 'sloja', text: ['Get {0} brides ready in time', 'Gör {0} brudar klara i tid'] }, stjarna: { ikon: 'glans', text: ['Get {0} movie stars ready in time', 'Gör {0} filmstjärnor klara i tid'] }, allt: { ikon: 'spegel', text: ['Get hair, color and makeup right {0} times', 'Pricka hår, färg och smink {0} gånger'] }, rusp: { ikon: 'klocka', text: ['Help {0} guests in one Saturday rush', 'Hjälp {0} kunder i en lördagsrusning'] } };
+// salong två, vid stranden: egna namn på rummen och nivåerna, egna färger och ett eget sparat spel
+export const STRAND = { rum: { klipp: ['Surf Cuts', 'Surfklippet'], tvatt: ['Beach Showers', 'Strandduschen'], farg: ['Shell Colors', 'Snäckfärgen'], naglar: ['Coral Nails', 'Korallnaglar'], smink: ['Sun Glow', 'Solglöd'], massage: ['Palm Massage', 'Palmmassage'], bastu: ['Barrel Sauna', 'Tunnbastun'], pool: ['The Lagoon', 'Lagunen'], hud: ['Seaweed Masks', 'Tångmasken'], bar: ['Smoothie Bar', 'Smoothiebaren'], sjo: ['Reef Deck', 'Revbryggan'] },
+  niva: [['Beach Hut', 'Strandskjulet'], ['Surf Salon', 'Surfsalongen'], ['Shell Salon', 'Snäcksalongen'], ['Coral Salon', 'Korallsalongen'], ['Palm Spa', 'Palmspat'], ['Dune Spa', 'Dynspat'], ['Lagoon Club', 'Lagunklubben'], ['Reef Spa', 'Revspat'], ['Island Hotel', 'Öhotellet'], ['Paradise Spa', 'Paradisspat']],
+  ton: { klipp: 188, tvatt: 205, farg: 348, naglar: 172, smink: 40, massage: 188, bastu: 348, pool: 188, hud: 172, bar: 40, sjo: 188 } };
+// det här är gemensamt för båda salongerna och följer med när man reser
+export const DELAT = ['dia', 'agt', 'tx', 'stil', 'stam', 'jag', 'kd', 'serier', 'hattar', 'gava', 'tema', 'uppdrag', 'boost', 'guide', 'tips', 'pass', 'dagar', 'sistDag', 'erb', 'namn', 'notis', 'rus', 'lyxT', 'brist', 'spegel'];
 export const RUSTID = 90, LYXPROV = 864e5;
 
 export const Gaster = {
@@ -68,6 +74,8 @@ export const Gaster = {
   // ---------- rusningen ----------
   rusOppen(d){ return this.S.niva >= 3 && (this.S.rus.dag !== d || this.kravKvar().some((q) => q[1] === 'rusp')); },
   rusKlar(d, n){ const S = this.S, forsta = S.rus.dag !== d, ut = { n, rekord: n > S.rus.bast, forsta }; if(forsta){ this.ros(ut.ros = Math.min(30, n)); this.fa(ut.mynt = Math.round(this.inkomst() * 60 * Math.min(8, n * .3))); } S.rus = { dag: d, bast: Math.max(n, S.rus.bast) }; this.prov('rusp', n, true); this.nivakoll(); return ut; },
+  // den andra salongens sparfil: egna rum och mynt, det gemensamma härifrån
+  resa(andra, ny){ const S = this.S, till = S.ort === 'strand' ? 'hem' : 'strand', ut = andra || { ...ny, ort: till, mynt: 95 }; if(!andra) ut.rum.klipp.pers = 1; for(const f of DELAT) if(S[f] !== undefined) ut[f] = S[f]; ut.ort = till; ut.andra = S.niva; return JSON.parse(JSON.stringify(ut)); },
   // ---------- diamanternas saker ----------
   kopKlad(i){ if(this.S.kd.includes(i)) return 'finns'; if(!this.draDia(KLADSEL[i].dia)) return 'dia'; this.S.kd.push(i); return 'ok'; },
   kopSerie(s){ if(this.S.serier.includes(s)) return 'finns'; if(!this.draDia(SERIER[s].dia)) return 'dia'; this.S.serier.push(s); return 'ok'; },

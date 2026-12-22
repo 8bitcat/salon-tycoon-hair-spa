@@ -9,6 +9,8 @@ export const HARF = [
   [0xf8a8bc, 0xe27894, 0xaa4c70], [0x9ce0c4, 0x62b698, 0x3c8478], [0xc8a4ea, 0x9874c8, 0x684c98], [0xe4dcd4, 0xbcb0ac, 0x8c8084],
 ];
 const KLADER = [[0xe88a9a, 0x3d6cb8], [0x7cc4a4, 0x74482c], [0xf6d050, 0x5a4a7c], [0x5a90dc, 0x645e58], [0xe8604c, 0x364e68], [0xa874d0, 0x4e6e86], [0xfff0dc, 0x7a4ca8], [0xf0a060, 0x4c8a36]];
+// dina kläder: [tröja, byxor, förkläde (0 = inget), snitt]
+const DUKL = [[0xf6d050, 0x3d6cb8, 0xa8645a], [0xfff0dc, 0x5a4a7c, 0x7cc4a4], [0xfff8ec, 0x364e68, 0, 'sjoman'], [0xe88a9a, 0xe88a9a, 0, 'klanning'], [0x9874c8, 0x9874c8, 0, 'kimono'], [0xf6d050, 0x3a2c44, 0, 'kavaj']];
 const VIT = 0xfff8ec, OGA = 0x2c2024, KIND = 0xf09a90;
 const CACHE = new Map();
 const minns = (k, f) => { let v = CACHE.get(k); if(!v){ v = f(); if(CACHE.size > 1400) CACHE.clear(); CACHE.set(k, v); } return v; };
@@ -55,19 +57,24 @@ const harSido = (P, s, h) => {      // profil, ansiktet åt vänster
   if(s === 9) { rad(P, 8, 6, 11, b); rad(P, 9, 6, 8, b); }
 };
 
+// temats huvudbonader för kunderna: 1 blomkrans, 2 solhatt, 3 vintermössa, 4 körsbärskvist
+function hatt(Q, n){ if(!n) return; if(n === 1){ Q.rect(5, 5, 12, 1, 0x62a04a); for(const [x, c] of [[5, 0xffc4cc], [8, 0xffffff], [11, 0xffc4cc], [14, 0xfff0a0]]) Q.rect(x, 4, 2, 2, c); } if(n === 2){ Q.rect(7, 2, 8, 3, 0xf6d884); Q.rect(3, 5, 16, 2, 0xf6d884); Q.rect(3, 6, 16, 1, 0xdcae52); Q.rect(7, 4, 8, 1, 0xe8604c); } if(n === 3){ Q.rect(6, 3, 10, 3, 0xe8604c); Q.rect(5, 6, 12, 2, 0xfff8ec); Q.rect(5, 7, 12, 1, 0xd8c8ac); Q.rect(10, 1, 3, 2, 0xffffff); Q.rect(7, 3, 2, 2, 0xff9a84); } if(n === 4){ for(const [x, y] of [[13, 4], [15, 6], [16, 8]]){ Q.rect(x, y, 2, 2, 0xffc4cc); Q.px(x, y, 0xffffff); } Q.px(12, 5, 0x74482c); } }
+
 // o: { hy hudton, fr frisyr, hf hårfärg, kl klädset, roll: null|'personal'|'du'|'vip'|'rock' }, rikt 0 fram 1 bak 2 vänster 3 höger,
 // steg 0–3 (gång), pose: null | 'sitt' | 'jobb' | 'jubel' | 'bad' | 'mask' | 'skum' | 'folie' | 'handduk'
 export function person(o, rikt = 0, steg = 0, pose = null, blink = false){
-  return minns(`p${o.hy}.${o.fr}.${o.hf}.${o.kl}.${o.roll || ''}.${rikt}.${steg}.${pose || ''}.${blink ? 1 : 0}`, () => {
+  return minns(`p${o.hy}.${o.fr}.${o.hf}.${o.kl}.${o.roll || ''}${o.kd || 0}${o.ha || 0}.${rikt}.${steg}.${pose || ''}.${blink ? 1 : 0}`, () => {
     const P = Pix(24, 33), h = HARF[o.hf], [sl, sb, sm] = PAL.hud[o.hy], roll = o.roll;
     let [trj, byx] = KLADER[o.kl % KLADER.length];
     if(roll === 'personal'){ trj = o.kl % 2 ? 0x7cc4a4 : 0xe88a9a; byx = 0x5a4048; }
-    if(roll === 'du'){ trj = 0xf6d050; byx = 0x3d6cb8; }
+    const D = roll === 'du' ? DUKL[o.kd || 0] : null; if(D){ trj = D[0]; byx = D[1]; }
+    if(roll === 'brud'){ trj = 0xfff8ec; byx = 0xfff8ec; } if(roll === 'stjarna'){ trj = 0xd8a030; byx = 0x3a2c44; } if(roll === 'barn'){ trj = 0x5a90dc; byx = 0xe8604c; } if(roll === 'regn'){ trj = 0xf6d050; byx = 0x364e68; }
+    const kj = roll === 'brud' || D?.[3] === 'klanning' || D?.[3] === 'kimono';
     if(roll === 'vip'){ trj = 0x7a4ca8; byx = 0x3a2c44; }
     if(roll === 'bygg'){ trj = 0xf0a030; byx = 0x3d6cb8; }
     const rock = roll === 'rock', sl2 = mul(trj, 1.14), sk = mul(trj, .78), Y = 3;   // Y = utrymme för knut och moln
     const Q = Pix(24, 33);                                      // ritas i Q (utan Y), flyttas ner
-    const sida = rikt > 1, bad = pose === 'bad', sitt = pose === 'sitt' || pose === 'mask' || pose === 'skum' || pose === 'folie';
+    const sida = rikt > 1, bad = pose === 'bad', sitt = pose === 'sitt' || pose === 'mask' || pose === 'skum' || pose === 'folie' || pose === 'kappa' || pose === 'glad' || pose === 'las';
     if(!sida){
       if(rikt === 0) harBak(Q, o.fr, h, false);
       if(!bad){
@@ -80,23 +87,31 @@ export function person(o, rikt = 0, steg = 0, pose = null, blink = false){
         const T = rock ? VIT : pose === 'handduk' ? 0xf0e4cc : trj, TL = rock ? 0xffffff : mul(T, 1.12), TM = mul(T, .8);
         Q.rect(7, 16, 8, 1, T); Q.rect(6, 17, 10, 6, T); Q.rect(6, 17, 1, 6, TL); Q.rect(15, 17, 1, 6, TM); Q.rect(7, 22, 8, 1, TM);
         if(rock){ Q.rect(6, 22, 10, 4, T); Q.rect(15, 22, 1, 4, TM); Q.rect(6, 20, 10, 1, 0xe88a9a); Q.px(9, 17, sm); Q.px(12, 17, sm); Q.px(10, 18, sm); Q.px(11, 18, sm); }
+        if(kj && !sitt){ Q.rect(5, 22, 12, 3, T); Q.rect(4, 25, 14, 3, T); Q.rect(4, 25, 1, 3, TL); Q.rect(17, 25, 1, 3, TM); Q.rect(4, 27, 14, 1, TM); } if(kj && sitt){ Q.rect(5, 22, 12, 4, T); Q.rect(5, 25, 12, 1, TM); }
+        if(D?.[3] === 'sjoman'){ for(const y of [18, 20, 22]) Q.rect(6, y, 10, 1, 0x3d6cb8); if(rikt === 0){ Q.px(10, 17, 0xe8604c); Q.px(11, 17, 0xe8604c); Q.px(10, 18, 0xe8604c); } } if(D?.[3] === 'klanning') for(const [x, y] of [[7, 18], [12, 19], [9, 21], [14, 23], [6, 24], [11, 25]]){ Q.px(x, y, 0xfff0a0); Q.px(x + 1, y, 0xffffff); } if(D?.[3] === 'kimono'){ Q.rect(6, 20, 10, 2, 0xf6d050); Q.linje(8, 17, 11, 19, 0xfff8ec); Q.linje(13, 17, 11, 19, 0xfff8ec); for(const [x, y] of [[6, 24], [13, 24], [9, 26]]) Q.px(x, y, 0xffc4cc); } if(D?.[3] === 'kavaj' && rikt === 0){ Q.rect(10, 17, 2, 5, 0x3a2c44); Q.px(9, 17, 0xfff0a0); Q.px(12, 17, 0xfff0a0); Q.px(9, 20, 0xc48a28); Q.px(12, 20, 0xc48a28); }
+        if(roll === 'stjarna') for(const [x, y] of [[7, 18], [10, 20], [13, 18], [8, 22], [14, 21]]) Q.px(x, y, 0xfff0a0); if(roll === 'regn'){ Q.rect(10, 17, 1, 6, 0xc48a28); Q.px(9, 19, 0xfff8ec); Q.px(9, 21, 0xfff8ec); Q.rect(6, 22, 10, 2, T); }
         if(roll === 'personal' && rikt === 0){ Q.rect(8, 18, 6, 8, VIT); Q.rect(8, 25, 6, 1, 0xd8c8ac); Q.px(8, 17, VIT); Q.px(13, 17, VIT); Q.rect(9, 21, 4, 2, 0xf0e4cc); Q.px(11, 20, trj); }
-        if(roll === 'du' && rikt === 0){ Q.rect(7, 19, 8, 7, 0xa8645a); Q.rect(7, 25, 8, 1, 0x7c4640); Q.px(8, 18, 0xa8645a); Q.px(13, 18, 0xa8645a); Q.rect(9, 21, 4, 2, 0xc88070); Q.px(10, 20, 0xe0e0e8); }
+        if(D?.[2] && rikt === 0){ const f = D[2]; Q.rect(7, 19, 8, 7, f); Q.rect(7, 25, 8, 1, mul(f, .74)); Q.px(8, 18, f); Q.px(13, 18, f); Q.rect(9, 21, 4, 2, mul(f, 1.2)); Q.px(10, 20, 0xe0e0e8); }
         if(roll === 'vip' && rikt === 0){ Q.rect(10, 17, 2, 5, VIT); Q.px(10, 17, 0xf6d050); Q.px(11, 17, 0xf6d050); Q.px(8, 19, 0xf6d050); }
         // armar
         const ar = rock ? VIT : pose === 'handduk' ? sb : trj, am = rock ? 0xd8c8ac : pose === 'handduk' ? sm : sk;
         if(pose === 'jubel'){ Q.rect(4, 11, 2, 7, ar); Q.rect(16, 11, 2, 7, am); Q.rect(4, 9, 2, 2, sb); Q.rect(16, 9, 2, 2, sb); }
+        else if(pose === 'vinka'){ const u = steg % 2; Q.rect(4, 17, 2, 5, ar); Q.rect(4, 22, 2, 2, sb); Q.rect(16, 13, 2, 6, am); Q.rect(16 + u, 9, 2, 4, am); Q.rect(16 + u * 2, 7, 2, 2, sb); }
         else if(pose === 'jobb'){ const u = steg % 2; Q.rect(4, 17, 2, 4, ar); Q.rect(3, 15 - u, 2, 4, ar); Q.rect(2, 13 - u, 2, 2, sb); Q.rect(16, 17, 2, 3, am); Q.rect(17, 15 + u, 2, 3, am); Q.rect(17, 13 + u, 2, 2, sb); }
         else { const u = steg === 1 ? 1 : 0, w = steg === 3 ? 1 : 0; Q.rect(4, 17, 2, 5 - u, ar); Q.rect(16, 17, 2, 5 - w, am); Q.rect(4, 22 - u, 2, 2, sb); Q.rect(16, 22 - w, 2, 2, sb); }
+        // kappan hos frisören, och tidningen i soffan
+        if(pose === 'kappa'){ Q.rect(6, 16, 10, 2, 0xb4e4cc); Q.rect(4, 18, 14, 3, 0x7cc4a4); Q.rect(3, 21, 16, 5, 0x7cc4a4); Q.rect(4, 18, 1, 7, 0xb4e4cc); Q.rect(18, 21, 1, 5, 0x549c84); Q.rect(3, 25, 16, 1, 0x549c84); Q.rect(8, 16, 6, 1, 0xffffff); for(const [x, y] of [[8, 20], [13, 21], [10, 23], [6, 23], [15, 24]]) Q.px(x, y, 0xd8f4e4); }
+        if(pose === 'las'){ Q.rect(5, 18, 6, 7, 0xe88a9a); Q.rect(11, 18, 6, 7, 0xf8b0b8); Q.rect(10, 18, 1, 7, 0xc06478); Q.rect(6, 19, 3, 2, 0xfff8ec); Q.rect(12, 20, 4, 1, 0xfff8ec); Q.rect(12, 22, 3, 1, 0xfff8ec); Q.rect(4, 21, 1, 2, sb); Q.rect(17, 21, 1, 2, sb); }
       } else { Q.rect(5, 16, 12, 3, sb); Q.rect(5, 16, 3, 1, sl); }
       // huvud
       Q.rect(7, 6, 8, 11, sb); Q.rect(5, 8, 12, 6, sb); Q.rect(6, 7, 10, 9, sb); Q.rect(6, 9, 2, 4, sl); Q.rect(14, 14, 2, 1, sm); Q.rect(8, 16, 6, 1, sm);
       if(rikt === 0){
         if(blink || pose === 'mask'){ Q.rect(7, 12, 2, 1, OGA); Q.rect(13, 12, 2, 1, OGA); }
         else { Q.rect(7, 11, 2, 2, OGA); Q.rect(13, 11, 2, 2, OGA); Q.px(7, 11, 0xffffff); Q.px(13, 11, 0xffffff); }
-        Q.px(6, 13, KIND); Q.px(15, 13, KIND); Q.px(10, 14, 0xb05048); Q.px(11, 14, 0xb05048); if(pose === 'jubel'){ Q.rect(10, 14, 2, 2, 0x8c2636); }
+        Q.px(6, 13, KIND); Q.px(15, 13, KIND); Q.px(10, 14, 0xb05048); Q.px(11, 14, 0xb05048); if(pose === 'jubel'){ Q.rect(10, 14, 2, 2, 0x8c2636); } if(pose === 'glad' || pose === 'vinka'){ Q.rect(9, 14, 4, 1, 0x8c2636); Q.rect(10, 15, 2, 1, 0x8c2636); Q.rect(5, 12, 2, 2, KIND); Q.rect(15, 12, 2, 2, KIND); }
         harFram(Q, o.fr, h);
         if(roll === 'bygg'){ Q.rect(6, 3, 10, 4, 0xf6d050); Q.rect(7, 2, 8, 1, 0xf6d050); Q.rect(6, 3, 3, 2, 0xfff0a0); Q.rect(5, 7, 12, 1, 0xd8a030); Q.rect(6, 19, 10, 1, 0xfff0a0); }
+        if(roll === 'brud'){ Q.rect(6, 4, 10, 1, 0xffffff); for(const x of [7, 10, 13]){ Q.px(x, 3, 0xffc4cc); Q.px(x + 1, 3, 0xfff0a0); } for(let y = 5; y < 20; y++){ Q.px(3, y, 0xffffff); Q.px(18, y, 0xe8e0ec); } } if(roll === 'stjarna'){ Q.rect(6, 10, 4, 3, 0x2c2024); Q.rect(12, 10, 4, 3, 0x2c2024); Q.rect(10, 10, 2, 1, 0x2c2024); Q.px(7, 10, 0x9ab4d8); Q.px(13, 10, 0x9ab4d8); } if(roll === 'regn'){ Q.rect(5, 4, 12, 4, 0xf6d050); Q.rect(6, 3, 10, 1, 0xfff0a0); Q.rect(4, 7, 14, 1, 0xd8a030); } hatt(Q, o.ha);
         if(roll === 'du'){ Q.px(15, 6, 0xe8604c); Q.px(16, 5, 0xe8604c); Q.px(16, 7, 0xe8604c); Q.px(17, 6, 0xffc0b0); }
         if(pose === 'mask'){ Q.rect(6, 9, 10, 7, 0x9ad0a0); Q.rect(6, 9, 3, 2, 0xbce8bc); Q.rect(7, 11, 3, 2, 0xd8f0a8); Q.rect(12, 11, 3, 2, 0xd8f0a8); Q.px(8, 11, 0x86c04a); Q.px(13, 11, 0x86c04a); Q.rect(10, 14, 2, 1, 0xb05048); Q.rect(5, 5, 12, 3, VIT); Q.rect(6, 4, 10, 1, VIT); Q.rect(5, 7, 12, 1, 0xd8c8ac); }
         if(pose === 'skum'){ for(const [x, y, r] of [[7, 5, 2], [11, 3, 3], [15, 5, 2], [5, 7, 1], [16, 8, 1]]){ Q.ellips(x, y, r, r, 0xf4fcff); Q.px(x + 1, y + r, 0xb8dcec); } Q.px(10, 2, 0xffffff); }
@@ -113,14 +128,15 @@ export function person(o, rikt = 0, steg = 0, pose = null, blink = false){
       Q.rect(9 + u * 2, 22, 3, 6, mul(ben, .82)); Q.rect(9 - u * 2, 22, 3, 7, ben); Q.rect(8 + u * 2, 27, 4, 2, 0x4a2e28); Q.rect(7 - u * 2, 28, 5, 2, rock ? VIT : 0x5a3a30);
       const T = rock ? VIT : trj; Q.rect(8, 16, 6, 1, T); Q.rect(7, 17, 8, 6, T); Q.rect(7, 17, 1, 6, mul(T, 1.12)); Q.rect(14, 17, 1, 6, mul(T, .8)); Q.rect(7, 22, 8, 1, mul(T, .8));
       if(rock){ Q.rect(7, 22, 8, 4, T); Q.rect(7, 20, 8, 1, 0xe88a9a); }
-      if(roll === 'personal' || roll === 'du') Q.rect(6, 19, 3, 7, roll === 'du' ? 0xa8645a : VIT);
+      if(roll === 'personal' || D?.[2]) Q.rect(6, 19, 3, 7, D ? D[2] : VIT);
       if(pose === 'jobb'){ const w = steg % 2; Q.rect(5, 17 - w, 6, 2, mul(T, .9)); Q.rect(3, 16 - w, 2, 2, sb); Q.rect(1, 15 - w, 2, 1, 0xd0dce4); Q.rect(1, 17 - w, 2, 1, 0xd0dce4); }
       else { Q.rect(10 + u, 17, 2, 5, mul(T, .86)); Q.rect(10 + u, 22, 2, 2, sb); }
       Q.rect(7, 6, 8, 11, sb); Q.rect(6, 7, 10, 8, sb); Q.rect(6, 9, 2, 4, sl); Q.px(5, 12, sb); Q.rect(9, 16, 5, 1, sm);
       if(blink) Q.rect(7, 12, 2, 1, OGA); else { Q.rect(7, 11, 2, 2, OGA); Q.px(7, 11, 0xffffff); } Q.px(9, 13, KIND); Q.px(7, 14, 0xb05048);
-      harSido(Q, o.fr, h); if(roll === 'bygg'){ Q.rect(6, 3, 10, 4, 0xf6d050); Q.rect(7, 2, 8, 1, 0xf6d050); Q.rect(7, 3, 3, 1, 0xfff0a0); Q.rect(4, 7, 12, 1, 0xd8a030); if(pose === 'jobb'){ const w = steg % 2; Q.rect(1, 12 + w * 3, 2, 6, 0xa46a3a); Q.rect(0, 11 + w * 3, 4, 3, 0x8494a4); } if(pose === 'bar'){ Q.rect(0, 15, 22, 2, 0xe8b878); Q.rect(0, 17, 22, 1, 0xa46a3a); } }
+      if(kj){ Q.rect(6, 22, 10, 3, T); Q.rect(5, 25, 12, 3, T); Q.rect(5, 27, 12, 1, mul(T, .8)); } harSido(Q, o.fr, h); if(roll === 'brud'){ Q.rect(7, 4, 9, 1, 0xffffff); for(let y = 5; y < 21; y++) Q.rect(16, y, 2 + (y > 12), 1, y % 5 ? 0xffffff : 0xe8e0ec); } if(roll === 'regn'){ Q.rect(6, 4, 11, 4, 0xf6d050); Q.rect(4, 7, 13, 1, 0xd8a030); Q.rect(7, 3, 9, 1, 0xfff0a0); } if(roll === 'stjarna') Q.rect(5, 10, 6, 2, 0x2c2024); if(o.ha) hatt(Q, o.ha); if(roll === 'bygg'){ Q.rect(6, 3, 10, 4, 0xf6d050); Q.rect(7, 2, 8, 1, 0xf6d050); Q.rect(7, 3, 3, 1, 0xfff0a0); Q.rect(4, 7, 12, 1, 0xd8a030); if(pose === 'jobb'){ const w = steg % 2; Q.rect(1, 12 + w * 3, 2, 6, 0xa46a3a); Q.rect(0, 11 + w * 3, 4, 3, 0x8494a4); } if(pose === 'bar'){ Q.rect(0, 15, 22, 2, 0xe8b878); Q.rect(0, 17, 22, 1, 0xa46a3a); } }
     }
-    for(let y = 0; y < (bad ? 19 : 30); y++) for(let x = 0; x < 24; x++){ const c = Q.get(x, y); if(c >= 0) P.px(rikt === 3 ? 21 - x : x, y + Y, c); }
+    // barnet är fem bildpunkter kortare: en bit av bålen och benen hoppas över
+    const kort = roll === 'barn' && !bad ? 5 : 0; for(let y = 0; y < (bad ? 19 : 30); y++){ if(kort && y > 19 && y < 25) continue; for(let x = 0; x < 24; x++){ const c = Q.get(x, y); if(c >= 0) P.px(rikt === 3 ? 21 - x : x, y + Y + (y < 20 ? kort : 0), c); } }
     P.kontur();
     return P.canvas();
   });
@@ -140,7 +156,7 @@ export function liggande(o, a = 0){
 
 // ---------- spegelporträttet: 52×56 bildpunkter ----------
 export function portratt(o, glad = false){
-  return minns(`P${o.hy}.${o.fr}.${o.hf}.${o.kl}.${glad ? 1 : 0}`, () => {
+  return minns(`P${o.hy}.${o.fr}.${o.hf}.${o.kl}.${o.sm || 0}.${o.roll || ''}${o.kd || 0}.${glad ? 1 : 0}`, () => {
     const P = Pix(52, 56), [l, b, m] = HARF[o.hf], [sl, sb, sm] = PAL.hud[o.hy], s = o.fr, cx = 25.5;
     const klump = (x, y, r) => { P.ellips(x, y, r, r, b); P.ellips(x - 1, y - 1, Math.max(1, r - 2), Math.max(1, r - 2), l); P.linje(x + r - 1, y + 1, x + 1, y + r - 1, m); };
     // hår bakom
@@ -152,7 +168,7 @@ export function portratt(o, glad = false){
     if(s === 3){ P.ellips(39, 9, 7, 6, b); P.ellips(43, 18, 5, 9, b); P.linje(44, 12, 47, 24, m); P.linje(37, 6, 42, 8, l); P.rect(34, 9, 3, 5, 0xe88a9a); }
     if(s === 4){ P.ellips(cx, 6, 8, 6, b); P.ellips(cx - 2, 4, 4, 2, l); P.linje(21, 9, 30, 9, m); P.linje(24, 2, 31, 7, m); }
     // hals, axlar
-    const T = o.roll === 'rock' ? VIT : 0xf0c4c4; P.rect(20, 38, 11, 9, sm); P.ellips(cx, 54, 21, 9, T); P.rect(6, 53, 40, 3, T); P.ellips(cx, 46, 6, 4, sb); P.linje(8, 50, 16, 47, mul(T, 1.1)); P.linje(36, 47, 44, 51, mul(T, .82));
+    const T = o.roll === 'rock' || o.roll === 'brud' ? VIT : o.roll === 'du' ? DUKL[o.kd || 0][0] : o.roll === 'stjarna' ? 0xd8a030 : o.roll === 'barn' ? 0x5a90dc : 0xf0c4c4; P.rect(20, 38, 11, 9, sm); P.ellips(cx, 54, 21, 9, T); P.rect(6, 53, 40, 3, T); P.ellips(cx, 46, 6, 4, sb); P.linje(8, 50, 16, 47, mul(T, 1.1)); P.linje(36, 47, 44, 51, mul(T, .82));
     // ansikte
     P.ellips(cx, 27, 13, 14, sb); P.ellips(cx - 5, 24, 6, 8, sl); P.ellips(cx, 28, 11, 12, sb); P.linje(20, 40, 31, 40, sm); P.linje(37, 24, 36, 34, sm);
     P.rect(11, 26, 2, 5, sb); P.rect(38, 26, 2, 5, sm);
@@ -166,6 +182,8 @@ export function portratt(o, glad = false){
     if(glad){ P.rect(21, 35, 10, 1, 0x8c2636); P.rect(22, 36, 8, 2, 0x8c2636); P.rect(23, 38, 6, 1, 0x8c2636); P.rect(22, 35, 8, 1, 0xffffff); P.rect(24, 38, 4, 1, 0xe8604c); }
     else if(s === 0){ P.rect(23, 36, 6, 1, 0xb05048); P.px(22, 37, 0xb05048); P.px(29, 37, 0xb05048); }
     else { P.rect(22, 36, 7, 1, 0xb05048); P.px(21, 35, 0xb05048); P.px(29, 35, 0xb05048); P.rect(24, 37, 3, 1, 0xd87868); }
+    // sminket: 1 rosiga kinder, 2 röda läppar, 3 kattögon, 4 stjärnstoft
+    if(o.sm === 1) for(const x of [15, 35]){ P.ellips(x, 33, 3, 2, 0xf07888); P.px(x - 1, 32, 0xffb0b8); } if(o.sm === 2){ P.rect(22, 35, 8, 1, 0xd02840); P.rect(21, 36, 10, 2, 0xd02840); P.rect(23, 38, 6, 1, 0xa01830); P.rect(23, 36, 3, 1, 0xff8090); } if(o.sm === 3) for(const [x, v] of [[17, -1], [34, 1]]){ P.linje(x, 25, x + v * 4, 21, 0x3a2c44); P.linje(x, 26, x + v * 4, 22, 0x3a2c44); P.rect(v < 0 ? 17 : 30, 24, 5, 2, 0x7a4ca8); } if(o.sm === 4){ for(const x of [17, 30]) P.rect(x, 23, 5, 2, 0x8cd4ec); for(const [x, y] of [[14, 30], [37, 30], [16, 35], [35, 35], [25, 23]]){ P.px(x, y, 0xffffff); P.px(x + 1, y, 0xfff0a0); P.px(x - 1, y, 0xfff0a0); P.px(x, y - 1, 0xfff0a0); P.px(x, y + 1, 0xfff0a0); } }
     // håret fram
     const lock = (y0) => { P.ellips(cx, 16, 15, 8, b); P.rect(11, 15, 30, y0 - 15, b); P.ellips(cx - 4, 11, 8, 2, l); P.linje(14, 14, 19, 11, l); };
     if(s === 5){ P.ellips(cx, 14, 15, 5, b); for(const x of [14, 19, 25, 31, 36]) P.ellips(x, 17, 3, 2, x % 2 ? b : m); }
@@ -178,6 +196,8 @@ export function portratt(o, glad = false){
     else if(s === 8){ lock(16); for(let i = 0; i < 6; i++){ P.rect(11, 15 + i, 12 - i * 2, 1, b); P.rect(29 + i * 2, 15 + i, 12 - i * 2, 1, b); } P.linje(25, 8, 25, 15, m); for(const x of [9, 42]) for(let i = 0; i < 5; i++){ P.ellips(x + (i % 2), 30 + i * 5, 3, 3, b); P.linje(x - 2, 29 + i * 5, x + 1, 31 + i * 5, l); P.linje(x + 1, 32 + i * 5, x + 3, 29 + i * 5, m); } P.rect(7, 52, 6, 2, 0xe8604c); P.rect(40, 52, 6, 2, 0xe8604c); }
     else if(s === 9){ lock(17); for(let i = 0; i < 9; i++) P.rect(10, 16 + i, 24 - i * 2.4, 1, i > 6 ? m : b); P.linje(32, 9, 14, 21, l); P.linje(34, 12, 20, 22, m); P.rect(9, 18, 4, 13, b); P.rect(38, 16, 3, 12, m); }
     else if(s === 10){ lock(17); for(let i = 0; i < 7; i++){ P.rect(10, 16 + i, 9 - i, 1, b); P.rect(24 + i * 2, 16 + i, 17 - i * 2, 1, b); } for(let y = 20; y < 48; y++){ const v = Math.round(Math.sin(y * .75) * 1.6); P.rect(8 + v, y, 4, 1, y % 8 < 2 ? l : b); P.rect(39 - v, y, 4, 1, y % 8 > 5 ? m : b); } P.linje(20, 9, 28, 8, l); }
+    if(o.roll === 'brud'){ for(let i = 0; i < 7; i++) P.ellips(12 + i * 4.5, 8 + Math.abs(i - 3), 2, 2, i % 2 ? 0xffc4cc : 0xffffff); for(let y = 12; y < 54; y++){ P.rect(3 - (y > 30 ? 1 : 0), y, 3, 1, y % 6 ? 0xffffff : 0xe8e0ec); P.rect(46 + (y > 30 ? 1 : 0), y, 3, 1, y % 6 ? 0xf4ecf4 : 0xd8cce0); } }
+    if(o.roll === 'stjarna'){ P.ellips(16, 46, 1, 1, 0xffffff); for(let i = 0; i < 6; i++) P.px(17 + i * 3, 47 + (i % 2), 0xffffff); }
     P.kontur(); return P.canvas();
   });
 }

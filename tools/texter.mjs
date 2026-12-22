@@ -1,7 +1,7 @@
 // Plockar ut alla texter i spelet (par ['English', 'Svenska'] i spel/js) till tools/texter.json: { "English": "Svenska" }.
 // Översättningarna ligger i spel/js/i18n/<språk>.js med engelskan som nyckel. Kör: node tools/texter.mjs
 import fs from 'fs';
-const DIR = 'spel/js', FILER = ['spel.js', 'rutor.js', 'guide.js', 'ui.js', 'data.js', 'plattform.js'];
+const DIR = 'spel/js', FILER = ['spel.js', 'rutor.js', 'rutor2.js', 'gaster.js', 'guide.js', 'ui.js', 'data.js', 'plattform.js'];
 const RE = /\[\s*'((?:[^'\\]|\\.)*)'\s*,\s*'((?:[^'\\]|\\.)*)'\s*\]/g;
 const ut = {};
 for (const f of FILER) {

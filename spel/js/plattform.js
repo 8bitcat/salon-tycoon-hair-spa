@@ -22,6 +22,7 @@ export const h = (n, f) => { try { st8()?.h(n, f); } catch { /* ok */ } };
 export const PRODUKTER = {
   allt: { usd: '$24.99', kr: 249, once: true, ikon: 'sjo', namn: ['The Whole Spa', 'Allt i spa'], text: ['VIP receptionist, luxury furniture, 5,000 diamonds and double coins forever.', 'VIP-receptionist, lyxmöbler, 5 000 diamanter och dubbla mynt för alltid.'], marke: ['Everything', 'Allt'] },
   startpaket: { usd: '$2.99', kr: 29, once: true, ikon: 'gava', namn: ['Starter Pack', 'Startpaket'], text: ['500 diamonds, a golden palm and double coins for 2 hours.', '500 diamanter, en guldpalm och dubbla mynt i 2 timmar.'], marke: ['Only once', 'Bara en gång'] },
+  tema: { usd: '$1.99', kr: 19, ikon: 'ros', namn: ['Theme Pack', 'Temapaket'], text: ['All three theme decorations, theme hats for your guests and 300 diamonds.', 'Temats tre dekorationer, temahattar till kunderna och 300 diamanter.'] },
   receptionist: { usd: '$4.99', kr: 49, once: true, ikon: 'vip', namn: ['VIP Receptionist', 'VIP-receptionist'], text: ['Checks in every guest at once. The till holds 12 hours.', 'Checkar in alla kunder direkt. Kassan rymmer 12 timmar.'] },
   lyx: { usd: '$5.99', kr: 59, once: true, ikon: 'lyx', namn: ['Luxury Furniture', 'Lyxmöbler'], text: ['Marble, golden mirrors and 20% more pay in every room.', 'Marmor, guldspeglar och 20 % mer betalt i alla rum.'] },
   kista: { usd: '$9.99', kr: 99, ikon: 'dia', namn: ['Diamond Chest', 'Diamantkista'], text: ['3,000 diamonds.', '3 000 diamanter.'], marke: ['Best value', 'Bäst värde'] },
@@ -32,6 +33,8 @@ const TESTKOP = Q.has('testkop');
 const NP = () => plug('NativePurchases');
 export const kanKopa = () => !!NP() || TESTKOP;
 const priser = {};
+// ett nytt köp visas först när App Store har godkänt det och svarar med ett pris
+export const harVara = (k) => !!priser[k] || TESTKOP;
 export const prisText = (k) => priser[k] || PRODUKTER[k].usd;
 let ge = () => false, harTx = () => false, sparaTx = () => {}, agt = () => false;
 // spel.js talar om hur ett köp ges, vilka transaktioner som redan bokförts och vilka engångsköp spelaren äger
@@ -135,6 +138,8 @@ export function flerIkon(a, px = 22){
   im.onerror = () => { IKONER[a.id] = false; }; im.src = a.ikon; return null;
 }
 export function oppnaSpel(a){ try { st8()?.flerSpel(String(a.namn || a.id).toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 30)); } catch { /* ok */ } oppna(a.url || storeUrl(a.id)); }
+// en bild (före och efter) genom telefonens delningsruta, annars den vanliga dela-länken
+export async function delaBild(c){ try { const b = await new Promise((r) => c.toBlob(r, 'image/png')), f = new File([b], 'salon-tycoon.png', { type: 'image/png' }); if(navigator.canShare?.({ files: [f] })){ await navigator.share({ files: [f] }); return 'delad'; } } catch(e){ if(e?.name === 'AbortError') return 'avbruten'; } return dela(); }
 export function dela(){
   const kod = vanner.kod();
   const text = L(['Come and see my salon! Build your own in Salon Tycoon: Hair & Spa.', 'Kom och titta på min salong! Bygg en egen i Salon Tycoon: Hair & Spa.']) + (kod ? ' ' + L(['My friend code: {0}', 'Min kompiskod: {0}'], kod) : '');

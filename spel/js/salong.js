@@ -18,7 +18,7 @@ export const soffor = (n) => { const P = []; for(let i = 0; i < n; i++) P.push({
 export function nyttSpel(){
   return { v: 2, rad: 1, radKlar: 0, mynt: 0, dia: 10, glans: 0, niva: 1, rum: { klipp: { niva: 1, st: [1, 0, 0, 0], pers: 0 } }, rec: 0, dekor: {}, stil: {}, agt: {}, boost: 0, kunder: 0, spegel: 0, stj: 0,
     uppdrag: null, gava: { dag: '', n: 0, svit: 0 }, tema: { v: -1, ros: 0, tagna: 0 }, guide: 0, tips: {}, pass: 0, dagar: 0, sistDag: '', sist: 0, tx: [], erb: 0, namn: -1, notis: 0, idag: 0, brist: 0,
-    prov: {}, stam: {}, svit: 0, rus: { dag: '', bast: 0 }, jag: { hy: 1, fr: 3, hf: 0, kd: 0 }, kd: [0], serier: [], lyxT: 0, hattar: [] };
+    prov: {}, stam: {}, svit: 0, rus: { dag: '', bast: 0 }, jag: { hy: 1, fr: 3, hf: 0, kd: 0 }, kd: [0], serier: [], lyxT: 0, hattar: [], ort: 'hem', andra: 0 };
 }
 
 export class Salong {
@@ -41,7 +41,7 @@ export class Salong {
   stilbonus(){ let n = 0; for(const v of Object.values(this.S.stil)) for(const s of STILSTEG) if(v >= s) n++; return 1 + n * .02; }
   dubbel(){ return (this.S.agt.allt ? 2 : 1) * (this.S.boost > this.nu() ? 2 : 1); }
   rumsfaktor(k, niva){ const r = this.S.rum[k]; const n = niva || r?.niva || 1; let f = (1 + (n - 1) * .22) * (n >= 10 ? 1.5 : 1) * (n >= 20 ? 1.6 : 1) * (n >= 30 ? 2 : 1); f *= 1 + (this.effekt(k, 'lon') + (this.par(k) ? PARLON : 0)) / 100; if(r?.serie) f *= 1 + SERIELON / 100; if(this.lyxPa()) f *= 1.2; return f; }
-  lon(k, niva){ return Math.max(1, Math.round(RUM[k].lon * this.rumsfaktor(k, niva) * this.stilbonus() * this.dubbel())); }
+  lon(k, niva){ return Math.max(1, Math.round(RUM[k].lon * this.rumsfaktor(k, niva) * this.stilbonus() * (1 + (this.S.andra || 0) * .02) * this.dubbel())); }
   // dekorens effekter i ett rum, och de som gäller hela salongen
   effekt(k, typ){ const r = this.S.rum[k]; let n = 0; for(const d of [r?.dv, r?.dg]) if(d && DEKOR[d]?.ef[0] === typ) n += DEKOR[d].ef[1]; return n; }
   alltEffekt(typ){ return Math.min(100, this.byggda().reduce((n, k) => n + this.effekt(k, typ), 0)); }
@@ -105,6 +105,7 @@ export class Salong {
     while(ut.length < n){ kvar.sort((a, b) => tr[a] - tr[b]); ut.push(kvar.splice(this.r() < .75 ? 0 : Math.floor(this.r() * kvar.length), 1)[0]); } return ut.sort((a, b) => RUM[a].niva - RUM[b].niva); }
   nyKund(o = {}){
     const i = (n) => Math.floor(this.r() * n), h = this.r() < .5, k = { nr: this.nr++, ut: { hy: i(5), fr: 0, hf: i(4), kl: i(8), roll: null }, vill: o.vill || this.onskemal(), lage: 'ute', x: h ? -24 : BREDD + 24, y: -8, rikt: h ? 3 : 2, vag: [], gick: 0, vantat: 0 };
+    if(this.S.ort === 'strand' && this.r() < .35) k.ut.ha = 2; else if(this.S.hattar.length && this.r() < .4) k.ut.ha = this.S.hattar[i(this.S.hattar.length)];
     this.kunder.push(k); this.kosta(); return k;
   }
   ute(){ return this.kunder.filter((k) => k.lage === 'ute'); }
@@ -207,7 +208,7 @@ export class Salong {
   taGava(d, igar){ const g = this.S.gava; if(g.dag === d) return null; g.svit = g.dag === igar || !g.dag ? g.svit + 1 : 1; g.dag = d; const G = GAVOR[g.n % 7], b = 1 + Math.min(10, g.svit - 1) * .1, ut = {}; g.n++; if(G.dia) this.faDia(ut.dia = Math.round(G.dia * b)); if(G.mynt) this.fa(ut.mynt = Math.max(100, Math.round(this.inkomst() * 60 * G.mynt * b))); if(G.ros) this.ros(ut.ros = G.ros); return ut; }
   // ---------- köpen i App Store ----------
   ge(k){ const S = this.S; if(k === 'startpaket'){ this.faDia(500); S.dekor.guldpalm = (S.dekor.guldpalm || 0) + 1; S.boost = Math.max(S.boost, this.nu()) + 72e5; S.agt[k] = 1; }
-    else if(k === 'receptionist' || k === 'lyx') S.agt[k] = 1; else if(k === 'kista') this.faDia(3000); else if(k === 'pase') this.faDia(200);
+    else if(k === 'receptionist' || k === 'lyx') S.agt[k] = 1; else if(k === 'kista') this.faDia(3000); else if(k === 'pase') this.faDia(200); else if(k === 'tema'){ this.faDia(300); for(const d of this.tema().steg) S.dekor[d] = (S.dekor[d] || 0) + 1; const n = TEMAN.indexOf(this.tema()) + 1; if(!S.hattar.includes(n)) S.hattar.push(n); }
     else if(k === 'allt'){ S.agt.allt = S.agt.receptionist = S.agt.lyx = 1; this.faDia(5000); } else return false; this.sag('kopt', k); return true; }
   vaxla(){ const n = Math.max(100, Math.round(this.inkomst() * 900)); return n; }
 }
