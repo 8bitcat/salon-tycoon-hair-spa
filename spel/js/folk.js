@@ -64,6 +64,7 @@ export function person(o, rikt = 0, steg = 0, pose = null, blink = false){
     if(roll === 'personal'){ trj = o.kl % 2 ? 0x7cc4a4 : 0xe88a9a; byx = 0x5a4048; }
     if(roll === 'du'){ trj = 0xf6d050; byx = 0x3d6cb8; }
     if(roll === 'vip'){ trj = 0x7a4ca8; byx = 0x3a2c44; }
+    if(roll === 'bygg'){ trj = 0xf0a030; byx = 0x3d6cb8; }
     const rock = roll === 'rock', sl2 = mul(trj, 1.14), sk = mul(trj, .78), Y = 3;   // Y = utrymme för knut och moln
     const Q = Pix(24, 33);                                      // ritas i Q (utan Y), flyttas ner
     const sida = rikt > 1, bad = pose === 'bad', sitt = pose === 'sitt' || pose === 'mask' || pose === 'skum' || pose === 'folie';
@@ -95,6 +96,7 @@ export function person(o, rikt = 0, steg = 0, pose = null, blink = false){
         else { Q.rect(7, 11, 2, 2, OGA); Q.rect(13, 11, 2, 2, OGA); Q.px(7, 11, 0xffffff); Q.px(13, 11, 0xffffff); }
         Q.px(6, 13, KIND); Q.px(15, 13, KIND); Q.px(10, 14, 0xb05048); Q.px(11, 14, 0xb05048); if(pose === 'jubel'){ Q.rect(10, 14, 2, 2, 0x8c2636); }
         harFram(Q, o.fr, h);
+        if(roll === 'bygg'){ Q.rect(6, 3, 10, 4, 0xf6d050); Q.rect(7, 2, 8, 1, 0xf6d050); Q.rect(6, 3, 3, 2, 0xfff0a0); Q.rect(5, 7, 12, 1, 0xd8a030); Q.rect(6, 19, 10, 1, 0xfff0a0); }
         if(roll === 'du'){ Q.px(15, 6, 0xe8604c); Q.px(16, 5, 0xe8604c); Q.px(16, 7, 0xe8604c); Q.px(17, 6, 0xffc0b0); }
         if(pose === 'mask'){ Q.rect(6, 9, 10, 7, 0x9ad0a0); Q.rect(6, 9, 3, 2, 0xbce8bc); Q.rect(7, 11, 3, 2, 0xd8f0a8); Q.rect(12, 11, 3, 2, 0xd8f0a8); Q.px(8, 11, 0x86c04a); Q.px(13, 11, 0x86c04a); Q.rect(10, 14, 2, 1, 0xb05048); Q.rect(5, 5, 12, 3, VIT); Q.rect(6, 4, 10, 1, VIT); Q.rect(5, 7, 12, 1, 0xd8c8ac); }
         if(pose === 'skum'){ for(const [x, y, r] of [[7, 5, 2], [11, 3, 3], [15, 5, 2], [5, 7, 1], [16, 8, 1]]){ Q.ellips(x, y, r, r, 0xf4fcff); Q.px(x + 1, y + r, 0xb8dcec); } Q.px(10, 2, 0xffffff); }
@@ -116,7 +118,7 @@ export function person(o, rikt = 0, steg = 0, pose = null, blink = false){
       else { Q.rect(10 + u, 17, 2, 5, mul(T, .86)); Q.rect(10 + u, 22, 2, 2, sb); }
       Q.rect(7, 6, 8, 11, sb); Q.rect(6, 7, 10, 8, sb); Q.rect(6, 9, 2, 4, sl); Q.px(5, 12, sb); Q.rect(9, 16, 5, 1, sm);
       if(blink) Q.rect(7, 12, 2, 1, OGA); else { Q.rect(7, 11, 2, 2, OGA); Q.px(7, 11, 0xffffff); } Q.px(9, 13, KIND); Q.px(7, 14, 0xb05048);
-      harSido(Q, o.fr, h);
+      harSido(Q, o.fr, h); if(roll === 'bygg'){ Q.rect(6, 3, 10, 4, 0xf6d050); Q.rect(7, 2, 8, 1, 0xf6d050); Q.rect(7, 3, 3, 1, 0xfff0a0); Q.rect(4, 7, 12, 1, 0xd8a030); if(pose === 'jobb'){ const w = steg % 2; Q.rect(1, 12 + w * 3, 2, 6, 0xa46a3a); Q.rect(0, 11 + w * 3, 4, 3, 0x8494a4); } if(pose === 'bar'){ Q.rect(0, 15, 22, 2, 0xe8b878); Q.rect(0, 17, 22, 1, 0xa46a3a); } }
     }
     for(let y = 0; y < (bad ? 19 : 30); y++) for(let x = 0; x < 24; x++){ const c = Q.get(x, y); if(c >= 0) P.px(rikt === 3 ? 21 - x : x, y + Y, c); }
     P.kontur();

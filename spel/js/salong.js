@@ -1,6 +1,6 @@
 // Salongen som modell: kunder, stationer, personal, pengar, nivåer, uppdrag och frånvaro. Ritar ingenting och rör inte
 // webbläsaren, så tools/sim.mjs kan spela veckor på några sekunder. Scenen och menyerna lyssnar med pa(händelse, fn).
-import { RUM, RUMSID, NIVAER, RADER, GLANS1, DEKOR, TEMAN, TEMASTEG, STILAR, STILSTEG, UPPDRAG, UPPDRAGDIA, UPPDRAGROS, GAVOR, MAXRUM } from './data.js';
+import { RUM, RUMSID, NIVAER, RADER, GLANS1, DEKOR, TEMAN, TEMASTEG, STILAR, STILSTEG, UPPDRAG, UPPDRAGDIA, UPPDRAGROS, GAVOR, MAXRUM, PAR, PARLON } from './data.js';
 
 export const BREDD = 184, MITTX = 92, REC = 88, RUMH = 104, RUMB = 74;    // samma mått som ritningarna i rum.js
 export const DISK = { x: 40, y: 72 }, DORR = { x: 91, y: 26 };
@@ -38,11 +38,16 @@ export class Salong {
   stolar(){ return Math.min(6, 3 + Math.floor(this.S.niva / 2)); }
   stilbonus(){ let n = 0; for(const v of Object.values(this.S.stil)) for(const s of STILSTEG) if(v >= s) n++; return 1 + n * .02; }
   dubbel(){ return (this.S.agt.allt ? 2 : 1) * (this.S.boost > this.nu() ? 2 : 1); }
-  rumsfaktor(k, niva){ const r = this.S.rum[k]; const n = niva || r?.niva || 1; let f = (1 + (n - 1) * .22) * (n >= 10 ? 1.5 : 1) * (n >= 20 ? 1.6 : 1) * (n >= 30 ? 2 : 1); f *= 1 + ((r?.dv ? 1 : 0) + (r?.dg ? 1 : 0)) * .04; if(this.S.agt.lyx) f *= 1.2; return f; }
+  rumsfaktor(k, niva){ const r = this.S.rum[k]; const n = niva || r?.niva || 1; let f = (1 + (n - 1) * .22) * (n >= 10 ? 1.5 : 1) * (n >= 20 ? 1.6 : 1) * (n >= 30 ? 2 : 1); f *= 1 + (this.effekt(k, 'lon') + (this.par(k) ? PARLON : 0)) / 100; if(this.S.agt.lyx) f *= 1.2; return f; }
   lon(k, niva){ return Math.max(1, Math.round(RUM[k].lon * this.rumsfaktor(k, niva) * this.stilbonus() * this.dubbel())); }
+  // dekorens effekter i ett rum, och de som gäller hela salongen
+  effekt(k, typ){ const r = this.S.rum[k]; let n = 0; for(const d of [r?.dv, r?.dg]) if(d && DEKOR[d]?.ef[0] === typ) n += DEKOR[d].ef[1]; return n; }
+  alltEffekt(typ){ return Math.min(100, this.byggda().reduce((n, k) => n + this.effekt(k, typ), 0)); }
+  par(k){ const r = this.S.rum[k]; return !!r?.dv && !!r.dg && PAR.some(([v, g]) => v === r.dv && g === r.dg); }
+  tid(k){ return RUM[k].tid / (1 + this.effekt(k, 'fart') / 100); }
   // mynt per sekund när allt rullar (för frånvaro, priser i «minuter» och tiden kvar till nästa mål)
-  inkomst(){ const kap = this.byggda().map((k) => ({ k, c: Math.max(.35, Math.min(this.S.rum[k].pers, this.antal(k))) / (RUM[k].tid + 5) })); const floden = 1 / this.intervall(); const snitt = this.behandlingar(); const tot = kap.length || 1;
-    return kap.reduce((s, { k, c }) => s + this.lon(k) * Math.min(c, floden * snitt / tot), 0); }
+  inkomst(){ const kap = this.byggda().map((k) => ({ k, c: Math.max(.35, Math.min(this.S.rum[k].pers, this.antal(k))) / (this.tid(k) + 5) })); const floden = 1 / this.intervall(); const snitt = this.behandlingar(); const tot = kap.length || 1;
+    return kap.reduce((s, { k, c }) => s + this.lon(k) * (1 + this.effekt(k, 'dricks') / 100) * Math.min(c, floden * snitt / tot), 0); }
   behandlingar(){ const n = this.byggda().length; return Math.min(3, 1 + (n - 1) * .45); }
   intervall(){ const n = RUMSID.reduce((a, k) => a + (this.byggt(k) ? this.antal(k) : 0), 0); return Math.max(1.5, 7.5 / (1 + n * .28)); }
   prisUpp(k){ const r = this.S.rum[k]; return Math.round((k === 'klipp' ? 120 : RUM[k].pris) * .2 * Math.pow(1.34, r.niva - 1) + RUM[k].lon * 2); }
@@ -104,6 +109,16 @@ export class Salong {
   // vägen: genom mittgången till raden och in i rummet
   vagTill(k, x, y){ const p = []; if(Math.abs(k.x - MITTX) > 14 && Math.abs(k.y - y) > 3) p.push([MITTX + (k.nr % 5) - 2, k.y]); if(Math.abs(k.y - y) > 3) p.push([MITTX + (k.nr % 5) - 2, y]); p.push([x, y]); return p; }
   incheckning(k, tryck = true){ if(!k || k.lage !== 'disk') return false; k.lage = 'vidare'; if(tryck) this.rakna('disk', 1); this.sag('incheckad', k, tryck); this.vidare(k); return true; }
+  // lediga soffor, när de som redan är på väg till disken räknats bort. Ingen släpps in utan soffa (kön står på gatan)
+  friaSoffor(){ return this.stolar() - this.kunder.filter((c) => c.soffa != null || c.lage === 'disk' || c.lage === 'tilldisk').length; }
+  // vad som håller upp kunderna: rummet där flest väntar och vad som fattas där (stol, personal eller receptionist)
+  flaskhals(){ const S = this.S, v = {}, u = {}; for(const c of this.kunder){ if(c.lage === 'vantar' || c.lage === 'kvar') v[c.vill[0]] = (v[c.vill[0]] || 0) + 1; else if(c.lage === 'vill' && !c.spegel && c.vantat > 5 && !this.duKo.includes(c)) u[c.rum] = (u[c.rum] || 0) + 1; }
+    const ute = this.ute().length, L = []; for(const k in u) if(S.rum[k].pers < this.antal(k)) L.push({ k, typ: 'pers', n: u[k] + (v[k] || 0) }); for(const k in v) if(this.byggt(k) && this.antal(k) < 4) L.push({ k, typ: 'stol', n: v[k] + (this.friaSoffor() <= 0 ? this.ute().filter((c) => c.vill[0] === k).length : 0) });
+    if(!S.rec && !S.agt.receptionist && ute >= 4 && this.friaSoffor() > 0) L.push({ k: 'rec', typ: 'rec', n: ute }); return L.filter((x) => x.n >= 3).sort((a, b) => b.n - a.n)[0] || null; }
+  // nästa steg: första ogjorda målet för nivån, med siffror och vad man ska göra
+  nastaSteg(){ const S = this.S, kv = this.kravKvar(), byggs = (k) => k === 'rad' ? !!S.radKlar : !!S.rum[k]?.klar, rum = (k) => RUM[k].niva > S.niva ? null : k !== 'sjo' && !this.tomma().length ? rad() : { typ: 'rum', k, n: S.mynt, m: RUM[k].pris }, rad = () => { const d = this.nastaRad(); return !d || d.niva > S.niva ? null : { typ: byggs('rad') ? 'vanta' : 'rad', k: 'rad', n: S.mynt, m: d.pris }; };
+    let vanta = null; for(const q of kv){ const [t, a] = q; let s = null; if(t === 'rum') s = byggs(a) ? { typ: 'vanta', k: a } : rum(a); else if(t === 'rad') s = rad(); else { const [n, m] = this.kravNu(q); s = { typ: 'krav', q, n, m }; } if(s?.typ === 'vanta'){ vanta ||= s; continue; } if(s) return s; }
+    return vanta || { typ: 'glans', n: S.glans, m: this.nastaGlans() }; }
   ledig(k){ const r = this.S.rum[k]; if(!this.byggt(k)) return -1; let b = -1, s = 9; for(let i = 0; i < 4; i++) if(r.st[i] && !this.kunder.some((c) => c.rum === k && c.pl === i)){ const v = i + this.r() * .5; if(v < s){ s = v; b = i; } } return b; }
   vidare(k){
     const n = k.vill[0]; if(!n){ this.hem(k); return; }
@@ -117,12 +132,12 @@ export class Salong {
   hem(k){ k.lage = 'hem'; k.rum = null; k.pl = -1; k.ut.roll = null; k.glad = 1; this.ga(k, ...this.vagTill(k, MITTX + 4, 40), [DORR.x + 3, 24], [DORR.x + 6, -14], [this.r() < .5 ? -30 : BREDD + 30, -22]); }
   // spelaren arbetar själv i stolar utan ledig personal, en kund i taget
   hjalp(k){ if(k.lage !== 'vill') return false; if(this.duKo.includes(k)) return false; this.duKo.push(k); this.sag('hjalp', k); return true; }
-  starta(k, vem){ k.lage = 'jobb'; k.t = 0; k.tid = RUM[k.rum].tid * (vem === 'du' ? .7 : 1); k.vem = vem; this.sag('start', k); }
+  starta(k, vem){ k.lage = 'jobb'; k.t = 0; k.tid = this.tid(k.rum) * (vem === 'du' ? .7 : 1); k.vem = vem; this.sag('start', k); }
   klar(k){
     const rum = k.rum, n = this.lon(rum) * (k.stil === 2 ? 3 : k.stil === 1 ? 1.5 : 1);
-    if(rum === 'klipp'){ if(!k.ut.fr) k.ut.fr = 1 + Math.floor(this.r() * 10); } if(rum === 'farg') k.ut.hf = 2 + Math.floor(this.r() * 6);
-    this.hogar.push({ k: rum, i: k.pl, n: Math.round(n), t: 0, id: this.nr++ }); this.S.glans += RUM[rum].g; this.sag('klar', k, rum);
-    k.vill.shift(); k.vem = null; k.stil = 0; k.spegel = false; k.lage = 'vidare'; k.rum = null; k.pl = -1; k.ut.roll = null;
+    const dr = this.r() < this.effekt(rum, 'dricks') / 100; if(rum === 'klipp'){ if(!k.ut.fr) k.ut.fr = 1 + Math.floor(this.r() * 10); } if(rum === 'farg') k.ut.hf = 2 + Math.floor(this.r() * 6);
+    this.hogar.push({ k: rum, i: k.pl, n: Math.round(n) * (dr ? 2 : 1), dr, t: 0, id: this.nr++ }); this.S.glans += Math.floor(RUM[rum].g * (1 + this.effekt(rum, 'glans') / 100) + this.r()); this.sag('klar', k, rum);
+    k.vill.shift(); k.vem = null; k.stil = 0; k.spegel = false; if(k.vill.length && this.ledig(k.vill[0]) < 0 && this.friaSoffor() <= 0){ k.lage = 'kvar'; k.koll = 0; this.nivakoll(); return; } k.lage = 'vidare'; k.rum = null; k.pl = -1; k.ut.roll = null;
     if(!k.vill.length){ this.S.glans += 1; this.S.kunder++; this.S.idag++; this.rakna('kunder', 1); this.ros(1); this.sag('nojd', k); } this.nivakoll(); this.vidare(k);
   }
   plocka(h, tryck = true){ const i = this.hogar.indexOf(h); if(i < 0) return 0; this.hogar.splice(i, 1); const n = tryck ? Math.round(h.n * 1.25) : h.n; this.fa(n); if(tryck) this.rakna('mynt', 1); this.sag('plockad', h, n, tryck); return n; }
@@ -138,13 +153,14 @@ export class Salong {
     // med receptionist släpps flera in samtidigt, annars en i taget
     const rec = S.rec || S.agt.receptionist, inne = this.kunder.filter((k) => k.lage === 'disk' || k.lage === 'tilldisk'); this.dorrT = (this.dorrT || 0) - dt;
     // är alla soffor tagna väntar nästa kund ute på gatan i stället för att trängas i dörren
-    const trangt = this.trangt = this.kunder.filter((k) => k.lage === 'vantar').length + inne.length >= this.stolar() + 1;
+    const trangt = this.trangt = this.friaSoffor() <= 0;
     if(!trangt && inne.length < (rec ? 4 : 1) && this.dorrT <= 0){ const k = this.ute()[0]; if(k && !k.vag.length){ this.dorrT = rec ? .8 : 0; k.lage = 'tilldisk'; const n = rec ? [0, 1, 2, 3].find((i) => !inne.some((c) => c.dp === i)) : 0; k.dp = n; this.ga(k, [DORR.x, -4], [DORR.x, 38], [DISK.x + 14 + (n % 2) * 13, DISK.y + 10 - (n >> 1) * 9 + n % 2 * 3]); this.kosta(); this.sag('dorr'); } }
     const v = this.kunder.find((k) => k.lage === 'disk'); if(v && rec){ this.recT += dt; if(this.recT > (S.agt.receptionist ? .4 : 1.7)){ this.recT = 0; this.incheckning(v, false); } } else this.recT = 0;
     for(const k of [...this.kunder]){
       if(k.vag.length){ let kvar = FART * (k.lage === 'hem' ? 1.15 : 1) * dt; while(kvar > 0 && k.vag.length){ const [tx, ty] = k.vag[0], dx = tx - k.x, dy = ty - k.y, d = Math.hypot(dx, dy); if(d <= kvar){ k.x = tx; k.y = ty; k.vag.shift(); kvar -= d; } else { k.x += dx / d * kvar; k.y += dy / d * kvar; k.rikt = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 2 : 3) : dy < 0 ? 1 : 0; kvar = 0; } } k.gick += dt; if(k.vag.length) continue; k.rikt = 0; k.gick = 0; }
       if(k.lage === 'tilldisk'){ k.lage = 'disk'; k.rikt = 1; this.sag('vidDisk', k); }
-      else if(k.lage === 'till'){ k.lage = 'vill'; k.vantat = 0; if(k.rum === 'klipp' && !this.guidad && this.spegelT <= 0 && !k.stylad){ this.spegelT = 26 + this.r() * 22; this.spegla(k); } }
+      else if(k.lage === 'till'){ k.lage = 'vill'; k.vantat = 0; if(k.rum === 'klipp' && !this.guidad && this.spegelT <= 0 && !k.stylad){ this.spegelT = (26 + this.r() * 22) / (1 + this.alltEffekt('spegel') / 100); this.spegla(k); } }
+      else if(k.lage === 'kvar'){ k.koll += dt; if(k.koll > .4){ k.koll = 0; if(this.ledig(k.vill[0]) >= 0 || this.friaSoffor() > 0){ k.ut.roll = null; k.lage = 'vidare'; const r = k.rum, p = k.pl; k.rum = null; k.pl = -1; const q = plats(r, p); k.x = q.x + 18; k.y = q.y + 43; this.vidare(k); } } }
       else if(k.lage === 'vantar'){ k.koll = (k.koll || 0) + dt; if(k.koll > .4){ k.koll = 0; if(this.ledig(k.vill[0]) >= 0) this.vidare(k); } }
       else if(k.lage === 'vill'){ k.vantat += dt; if(k.spegel && k.vantat < 14) continue; const a = this.arb.find((a) => a.k === k.rum && !a.kund); if(a && k.vantat > .3 && !this.duKo.includes(k)){ a.kund = k; a.plats = k.pl; this.starta(k, a); } }
       else if(k.lage === 'jobb'){ k.t += dt; if(k.spegel && k.t > k.tid - .5) k.spegel = false; if(k.t >= k.tid){ if(k.vem !== 'du' && k.vem) k.vem.kund = null; else this.duKo = this.duKo.filter((x) => x !== k); this.klar(k); } }
@@ -162,7 +178,7 @@ export class Salong {
     for(let i = 0; i < sek * 10; i++){ this.steg(.1); const v = this.vidDisk(); if(v) this.incheckning(v, false); } this.nivakoll = koll; S.radKlar = rk; for(const k of B) S.rum[k].klar -= 1e13; F.forEach((k, i) => { S[k] = f[i]; }); S.uppdrag = JSON.parse(u); S.tema = JSON.parse(t); this.hogar = []; this.spegelT = 5; }
   // ---------- frånvaro ----------
   taksek(){ return (this.S.agt.receptionist ? 12 : 8) * 3600; }
-  franvaro(sek){ const t = Math.min(sek, this.taksek()); return { mynt: Math.round(this.inkomst() * t * .3), glans: Math.round(t / 3600 * (12 + this.byggda().reduce((s, k) => s + RUM[k].g, 0) * 16)), full: sek >= this.taksek(), t }; }
+  franvaro(sek){ const t = Math.min(sek, this.taksek()); return { mynt: Math.round(this.inkomst() * t * .3 * (1 + this.alltEffekt('borta') / 100)), glans: Math.round(t / 3600 * (12 + this.byggda().reduce((s, k) => s + RUM[k].g, 0) * 16)), full: sek >= this.taksek(), t }; }
   // ---------- dag, uppdrag, gåva, tema ----------
   dag(d){ const S = this.S; if(S.sistDag !== d){ S.dagar++; S.sistDag = d; S.idag = 0; } if(S.uppdrag?.dag !== d){ const f = [...d].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7), id = Object.keys(UPPDRAG), n = Math.min(2, Math.floor((S.niva - 1) / 3)); S.uppdrag = { dag: d, l: [0, 1, 2].map((i) => { const k = id[(f + i * 2) % id.length]; return { k, mal: UPPDRAG[k].mal[n], n: 0, tagen: 0 }; }) }; }
     const v = Math.floor((this.nu() / 864e5 + 3) / 7); if(S.tema.v !== v) S.tema = { v, ros: 0, tagna: 0 }; }
