@@ -322,5 +322,6 @@ export default {
  "Your journey": "Yolculuğun",
  "Goals for level {0}": "{0}. seviye hedefleri",
  "Goals for the next spa star": "Sonraki spa yıldızının hedefleri",
- "15 minutes of income": "15 dakikalık gelir"
+ "15 minutes of income": "15 dakikalık gelir",
+ "New room: {0}": "Yeni oda: {0}"
 };
