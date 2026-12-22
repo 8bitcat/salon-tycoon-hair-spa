@@ -7,6 +7,8 @@ const s = new Salong(null, { nu: () => t, slump }), S = s.S; S.rum.klipp.pers = 
 let glansNar = 0; const logg = [];
 s.pa('niva', (n, m) => { logg.push(`${m.stjarna ? 'stjärna ' + m.stjarna : 'nivå ' + n + ' ' + NIVAER[n - 1].namn[1]}: dag ${1 + Math.floor((t - START) / 864e5)}, aktiv ${(akt / 60).toFixed(0)} min` + (glansNar ? `, målen kom ${((akt - glansNar) / 60).toFixed(0)} min efter glansen` : '')); glansNar = 0; });
 
+s.pa('upp', (k) => { if(s.max(k)) logg.push(`   ${k} fullt uppgraderat: aktiv ${(akt / 60).toFixed(0)} min`); });
+
 // billigaste köpet i ett rum, eller null
 function basta(){
   let b = null; const prova = (pris, f) => { if(!b || pris < b.pris) b = { pris, f }; };

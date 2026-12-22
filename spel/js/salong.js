@@ -45,7 +45,7 @@ export class Salong {
     return kap.reduce((s, { k, c }) => s + this.lon(k) * Math.min(c, floden * snitt / tot), 0); }
   behandlingar(){ const n = this.byggda().length; return Math.min(3, 1 + (n - 1) * .45); }
   intervall(){ const n = RUMSID.reduce((a, k) => a + (this.byggt(k) ? this.antal(k) : 0), 0); return Math.max(1.5, 7.5 / (1 + n * .28)); }
-  prisUpp(k){ const r = this.S.rum[k]; return Math.round((RUM[k].pris || 90) * .2 * Math.pow(1.24, r.niva - 1) + RUM[k].lon * 2); }
+  prisUpp(k){ const r = this.S.rum[k]; return Math.round((k === 'klipp' ? 120 : RUM[k].pris) * .2 * Math.pow(1.34, r.niva - 1) + RUM[k].lon * 2); }
   prisStol(k){ const n = this.antal(k); return Math.round(Math.max(RUM[k].pris * .35, k === 'klipp' ? 30 : 0) * [0, 1, 2.6, 6][n]) || 0; }
   prisPers(k){ const n = this.S.rum[k].pers; return Math.round(Math.max(RUM[k].pris * .3, k === 'klipp' ? 60 : 90) * [1, 1.8, 3.6, 7][n]); }
   prisRec(){ return 1200; }
@@ -138,7 +138,7 @@ export class Salong {
     // med receptionist släpps flera in samtidigt, annars en i taget
     const rec = S.rec || S.agt.receptionist, inne = this.kunder.filter((k) => k.lage === 'disk' || k.lage === 'tilldisk'); this.dorrT = (this.dorrT || 0) - dt;
     // är alla soffor tagna väntar nästa kund ute på gatan i stället för att trängas i dörren
-    const trangt = this.kunder.filter((k) => k.lage === 'vantar').length + inne.length >= this.stolar() + 1;
+    const trangt = this.trangt = this.kunder.filter((k) => k.lage === 'vantar').length + inne.length >= this.stolar() + 1;
     if(!trangt && inne.length < (rec ? 4 : 1) && this.dorrT <= 0){ const k = this.ute()[0]; if(k && !k.vag.length){ this.dorrT = rec ? .8 : 0; k.lage = 'tilldisk'; const n = rec ? [0, 1, 2, 3].find((i) => !inne.some((c) => c.dp === i)) : 0; k.dp = n; this.ga(k, [DORR.x, -4], [DORR.x, 38], [DISK.x + 14 + (n % 2) * 13, DISK.y + 10 - (n >> 1) * 9 + n % 2 * 3]); this.kosta(); this.sag('dorr'); } }
     const v = this.kunder.find((k) => k.lage === 'disk'); if(v && rec){ this.recT += dt; if(this.recT > (S.agt.receptionist ? .4 : 1.7)){ this.recT = 0; this.incheckning(v, false); } } else this.recT = 0;
     for(const k of [...this.kunder]){

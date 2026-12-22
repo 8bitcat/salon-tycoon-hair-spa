@@ -80,6 +80,10 @@ export function tomtrum(bygge, steg = 0){
     return P.canvas();
   });
 }
+// utstakad mark under huset: jordrutor med pinnar och snöre
+export const tomtmark = () => minns('tomtmark', () => { const P = Pix(184, RH); for(const x0 of [6, 108]){ for(let y = 14; y < RH - 12; y++) for(let x = x0; x < x0 + 70; x++){ const n = hash(x >> 1, y >> 1, 3), k = Math.min(x - x0, x0 + 69 - x, y - 14, RH - 13 - y); if(k > 1 || n > .45) P.px(x, y, n < .14 ? 0xa87c54 : n > .9 ? 0xd8b088 : 0xc4986c); }
+  for(let x = x0 + 3; x < x0 + 67; x += 5) for(const y of [12, RH - 14]) P.rect(x, y, 3, 1, 0xfff4e8); for(let y = 14; y < RH - 16; y += 5) for(const x of [x0, x0 + 69]) P.rect(x, y, 1, 3, 0xfff4e8);
+  for(const [x, y] of [[x0 - 1, 9], [x0 + 68, 9], [x0 - 1, RH - 17], [x0 + 68, RH - 17]]){ P.rect(x, y, 3, 8, 0xb07840); P.rect(x, y, 1, 8, 0xe0ac70); P.rect(x, y, 3, 2, 0xe8604c); P.rect(x, y + 8, 3, 1, 0x5c3a24); } } return P.canvas(); });
 export const stallning = () => minns('stallning', () => bild(70, 74, (P) => {
   for(const x of [4, 33, 62]){ P.rect(x, 4, 3, 68, TR[1]); P.rect(x, 4, 1, 68, TR[0]); P.rect(x + 2, 4, 1, 68, TR[3]); }
   for(const y of [16, 44]){ P.rect(1, y, 68, 4, TR[1]); P.rect(1, y, 68, 1, TR[0]); P.rect(1, y + 3, 68, 1, TR[3]); }
