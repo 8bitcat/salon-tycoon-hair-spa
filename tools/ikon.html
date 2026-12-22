@@ -1,12 +1,18 @@
 <!doctype html><html><head><meta charset="utf-8"><title>ikon</title></head><body>
 <script src="../spel/js/kit.js"></script>
 <script type="module">
-// Appikonen = G.appikon() (64×64 bildpunkter) förstorad ×16 utan utjämning. Startbilden: himmel-färg med ikonen ×8 i mitten.
-import * as G from '../spel/js/grafik.js';
-const skala = (c, s, W, H, bg) => { const u = document.createElement('canvas'); u.width = W; u.height = H; const g = u.getContext('2d'); g.imageSmoothingEnabled = false;
-  if(bg){ g.fillStyle = bg; g.fillRect(0, 0, W, H); } g.drawImage(c, (W - c.width * s) / 2, (H - c.height * s) / 2, c.width * s, c.height * s); return u; };
-window.__ut = {
-  ikon: () => skala(G.appikon(), 16, 1024, 1024).toDataURL('image/png'),
-  splash: () => skala(G.appikon(), 8, 2732, 2732, '#2a1c1e').toDataURL('image/png'),
-};
+// Appikonen, 64×64 bildpunkter ×16: en strålande kund med nya lockar under markisen och en stor sax. Startbilden: samma motiv ×8.
+import { portratt } from '../spel/js/folk.js'; const { Pix, PAL, mul } = window.ARK;
+function appikon(){
+  const P = Pix(64, 64); for(let y = 0; y < 64; y++) for(let x = 0; x < 64; x++){ const d = Math.hypot(x - 28, y - 34); P.px(x, y, d < 21 ? 0xd4f0e0 : d < 29 ? 0xa8dcc4 : 0x7cc4a4); }
+  for(let i = 0; i < 12; i++){ const a = i * Math.PI / 6 + .2; for(let r = 23; r < 50; r++) for(let w = -r * .07; w <= r * .07; w += .5) P.px(28 + Math.cos(a) * r - Math.sin(a) * w, 34 + Math.sin(a) * r + Math.cos(a) * w, r < 29 ? 0xc0e8d4 : 0x94d0b4); }
+  const c = P.canvas(), g = c.getContext('2d'); g.drawImage(portratt({ hy: 1, fr: 7, hf: +(new URLSearchParams(location.search).get('hf') || 6), kl: 2 }, true), 1, 11);
+  const T = Pix(64, 64); for(let x = 0; x < 64; x++){ const i = Math.floor(x / 11) % 2, d = Math.abs((x % 11) - 5), h = d > 4 ? 9 : d > 2 ? 11 : 12, k = i ? [0xfffaf4, 0xf0ddd0, 0xc8a89c] : [0xf6a4b0, 0xe0788c, 0xa84c60]; for(let y = 0; y < h; y++) T.px(x, y, y > h - 2 ? k[2] : y > 6 ? k[1] : k[0]); T.px(x, h, 0x5c3434); }
+  // saxen
+  const S = Pix(64, 64), K = [0xf4f8fc, 0xc0ccd8, 0x7c8c9c]; for(let i = 0; i < 21; i++){ for(let w = 0; w < 4; w++){ S.px(43 + i * .42 + w, 41 - i, w === 0 ? K[0] : w === 3 ? K[2] : K[1]); S.px(55 - i * .42 + w, 41 - i, w === 0 ? K[0] : w === 3 ? K[2] : K[1]); } }
+  for(const x of [44, 57]){ S.ellips(x, 50, 6, 7, 0xe88a9a); S.ellips(x - 1, 49, 5, 5, 0xffb8c4); S.ellips(x, 50, 3, 4, -1); for(let yy = 46; yy < 55; yy++) for(let xx = x - 3; xx <= x + 3; xx++) if(((xx - x) / 3.2) ** 2 + ((yy - 50) / 4.2) ** 2 < 1){ S.d[yy * 64 + xx] = -1; } }
+  S.ellips(50.5, 38, 2, 2, PAL.gul[1]); S.px(50, 37, 0xffffff); S.kontur(); g.drawImage(S.canvas(), 0, 0); g.drawImage(T.canvas(), 0, 0); return c;
+}
+const skala = (c, s, W, H, bg) => { const u = document.createElement('canvas'); u.width = W; u.height = H; const g = u.getContext('2d'); g.imageSmoothingEnabled = false; if(bg){ g.fillStyle = bg; g.fillRect(0, 0, W, H); } g.drawImage(c, (W - c.width * s) / 2, (H - c.height * s) / 2, c.width * s, c.height * s); return u; };
+window.__ut = { ikon: () => skala(appikon(), 16, 1024, 1024).toDataURL('image/png'), splash: () => skala(appikon(), 8, 2732, 2732, '#7cc4a4').toDataURL('image/png') };
 </script></body></html>

@@ -1,0 +1,26 @@
+{
+  "pase": [
+    "Elmas Kesesi",
+    "Salonun için 200 elmas"
+  ],
+  "startpaket": [
+    "Başlangıç Paketi",
+    "500 elmas, altın palmiye, 2 saat çift jeton"
+  ],
+  "receptionist": [
+    "VIP Resepsiyonist",
+    "Her müşteriyi hemen karşılar, sonsuza dek"
+  ],
+  "lyx": [
+    "Lüks Mobilyalar",
+    "Mermer, altın aynalar ve %20 fazla kazanç"
+  ],
+  "kista": [
+    "Elmas Sandığı",
+    "Salonun için 3.000 elmas"
+  ],
+  "allt": [
+    "Bütün Spa",
+    "Tüm avantajlar, çift jeton, 5.000 elmas"
+  ]
+}

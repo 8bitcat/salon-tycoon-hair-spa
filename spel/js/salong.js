@@ -4,7 +4,7 @@ import { RUM, RUMSID, NIVAER, DEKOR, TEMAN, TEMASTEG, STILAR, STILSTEG, UPPDRAG,
 
 export const BREDD = 184, MITTX = 92, REC = 88, RUMH = 104, RUMB = 74;    // samma mått som ritningarna i rum.js
 export const DISK = { x: 40, y: 72 }, DORR = { x: 91, y: 26 };
-const FART = 36, ROCK = new Set(['massage', 'bastu', 'pool', 'hud', 'sjo']);
+const FART = 50, ROCK = new Set(['massage', 'bastu', 'pool', 'hud', 'sjo']);
 
 export const lada = (k) => { const r = RUM[k]; return { x: r.sida ? BREDD - 3 - RUMB : 3, y: REC + r.rad * RUMH, sida: r.sida }; };
 // platsens övre vänstra hörn (stationsbilden är 36×46, kundens fötter på rad 40)
@@ -72,7 +72,7 @@ export class Salong {
   // ---------- personalen ----------
   byggOm(){ const gammal = this.arb; this.arb = []; for(const k of RUMSID){ const r = this.S.rum[k]; if(!r) continue; for(let i = 0; i < r.pers; i++) this.arb.push(gammal.find((a) => a.k === k && a.i === i) || { k, i, plats: -1, kund: null }); } }
   // ---------- kunderna ----------
-  onskemal(){ const B = this.byggda(), kvar = B.filter((k) => k !== 'klipp'), ut = []; if(this.r() < .7 || !kvar.length) ut.push('klipp'); const n = Math.min(kvar.length, ut.length ? Math.floor(this.r() * 2.2) : 1 + Math.floor(this.r() * 2));
+  onskemal(){ const B = this.byggda(), kvar = B.filter((k) => k !== 'klipp'), ut = []; if(this.r() < .7 || !kvar.length) ut.push('klipp'); const n = Math.min(kvar.length, ut.length ? Math.floor(this.r() * (B.length > 6 ? 4.4 : 2.2)) : 1 + Math.floor(this.r() * (B.length > 6 ? 3 : 2)));
     for(let i = 0; i < n; i++){ const v = kvar.splice(Math.floor(Math.pow(this.r(), .7) * kvar.length), 1)[0]; if(v) ut.push(v); } return ut.sort((a, b) => RUM[a].niva - RUM[b].niva); }
   nyKund(o = {}){
     const i = (n) => Math.floor(this.r() * n), h = this.r() < .5, k = { nr: this.nr++, ut: { hy: i(5), fr: 0, hf: i(4), kl: i(8), roll: null }, vill: o.vill || this.onskemal(), lage: 'ute', x: h ? -24 : BREDD + 24, y: -8, rikt: h ? 3 : 2, vag: [], gick: 0, vantat: 0 };
@@ -130,7 +130,7 @@ export class Salong {
     }
     if(this.duKo.length && this.duKo[0].lage === 'vill') this.starta(this.duKo[0], 'du'); this.duKo = this.duKo.filter((k) => this.kunder.includes(k) && k.rum);
     this.spegelT -= dt;
-    for(const h of [...this.hogar]){ h.t += dt; if(h.t > 9 && !this.guidad) this.plocka(h, false); }
+    for(const h of [...this.hogar]){ h.t += dt; if(h.t > 7 && !this.guidad) this.plocka(h, false); }
   }
   spegla(k){ k.spegel = true; k.onskar = 1 + Math.floor(this.r() * 10); const v = new Set([k.onskar]); while(v.size < 3) v.add(1 + Math.floor(this.r() * 10)); k.val = [...v].sort(() => this.r() - .5); this.sag('spegel', k); }
   nivakoll(){ const m = this.nastaMal(); if(this.S.glans >= m.glans){ if(m.stjarna) this.S.stj++; else this.S.niva++; this.fa(m.mynt); this.faDia(m.dia); this.sag('niva', this.S.niva, m); } }

@@ -38,7 +38,7 @@ export class Scen {
   mal_(typ, o){
     if(typ === 'disk') return { x: DISK.x + 14, y: DISK.y - 22 };
     if(typ === 'kund'){ const v = this.kundPos(o); return { x: v.x, y: v.y - 36 }; }
-    if(typ === 'hog'){ const q = plats(o.k, o.i); return { x: q.x + 18, y: q.y + 20 }; }
+    if(typ === 'hog'){ const q = plats(o.k, o.i); return { x: q.x + 18, y: q.y + 34 }; }
     if(typ === 'plats'){ const q = plats(o.k, o.i); return { x: q.x + 18, y: q.y + 24 }; }
     if(typ === 'skylt'){ const l = lada(o); return { x: l.x + (l.sida ? 74 - 14 : 14), y: l.y + 11 }; }
     if(typ === 'tomt'){ const l = lada(o); return { x: l.x + (o === 'sjo' ? 89 : 37), y: l.y + 62 }; }
@@ -136,7 +136,7 @@ export class Scen {
       else if(k.lage === 'jobb'){ const w = 20, x = Math.round(p.x) - 10, y = Math.round(p.y) - h - 1; g.fillStyle = '#3c2224'; g.fillRect(x - 1, y - 1, w + 2, 5); g.fillStyle = '#fff0dc'; g.fillRect(x, y, w, 3); g.fillStyle = k.stil === 2 ? '#e88a9a' : '#7cc4a4'; g.fillRect(x, y, Math.round(w * Math.min(1, k.t / k.tid)), 3);
         if(Math.random() < .05) this.effekt(k, p); } }
     // mynten på stationerna
-    for(const h of S.hogar){ const q = plats(h.k, h.i), hopp = Math.abs(Math.sin(Math.min(h.t * 5, 3.14) + (h.t > .7 ? T * 3 : 0))) * (h.t < .63 ? 12 : 3), x = q.x + 9, y = q.y + 11 - hopp; bi(ikon('mynt'), x - 5, y + 3); bi(ikon('mynt'), x + 5, y + 4); bi(ikon('mynt'), x, y - 1); this.text(F(h.n), x + 9, y + 24, '#fff0a0', 11); }
+    for(const h of S.hogar){ const q = plats(h.k, h.i), hopp = Math.abs(Math.sin(Math.min(h.t * 5, 3.14) + (h.t > .7 ? T * 3 : 0))) * (h.t < .63 ? 12 : 3), x = q.x + 9, y = q.y + 25 - hopp; bi(ikon('mynt'), x - 4, y + 1); bi(ikon('mynt'), x + 4, y); this.text(F(h.n), x + 9, y + 17, '#fff0a0', 11); }
     // lediga platser när något ställs ut
     if(this.stallning){ const a = .55 + Math.sin(T * 5) * .25; for(const i of this.stallning.lediga){ const q = plats(this.stallning.k, i); g.globalAlpha = .75; bi(R.station(this.stallning.k, 'bak'), q.x, q.y); if(R.STATION[this.stallning.k].fram) bi(R.station(this.stallning.k, 'fram'), q.x, q.y); g.globalAlpha = a; g.fillStyle = '#fff0a0'; g.fillRect(q.x + 1, q.y + 8, 34, 2); g.fillRect(q.x + 1, q.y + 41, 34, 2); g.fillRect(q.x + 1, q.y + 8, 2, 35); g.fillRect(q.x + 33, q.y + 8, 2, 35); g.globalAlpha = 1; bi(ikon('plus'), q.x + 9, q.y + 14 + Math.round(Math.sin(T * 5))); } }
     // gnistor

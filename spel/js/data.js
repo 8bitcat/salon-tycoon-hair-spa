@@ -43,12 +43,12 @@ export const STILAR = [null,
   { namn: ['Long & Straight', 'Långt svall'], ons: ['Leave it long and smooth, all the way down.', 'Låt det vara långt och slätt, hela vägen ner.'] },
   { namn: ['Side Ponytail', 'Hästsvans'], ons: ['Tie it up on one side so it swings when I walk.', 'Sätt upp det på ena sidan så att det svänger när jag går.'] },
   { namn: ['Top Knot', 'Toppknut'], ons: ['Roll it all up into a ball on top of my head.', 'Rulla upp allt till en boll högst upp på huvudet.'] },
-  { namn: ['Cloud', 'Molnet'], ons: ['Big and round, like a fluffy cloud!', 'Stort och runt, som ett fluffigt moln!'] },
+  { namn: ['Cloud', 'Molnet'], ons: ['Big and round, like cotton candy!', 'Stort och runt, som sockervadd!'] },
   { namn: ['Short Crop', 'Kortklippt'], ons: ['Short and simple. It must dry in one minute.', 'Kort och enkelt. Det ska torka på en minut.'] },
   { namn: ['Ringlets', 'Korkskruvar'], ons: ['Lots of little bouncy curls, please.', 'Massor av små studsiga lockar, tack.'] },
   { namn: ['Two Braids', 'Två flätor'], ons: ['One braid on each side, with red ribbons.', 'En fläta på varje sida, med röda band.'] },
   { namn: ['Side Sweep', 'Sidlugg'], ons: ['Short, with bangs that sweep to the side.', 'Kort, med en lugg som sveper åt sidan.'] },
-  { namn: ['Beach Waves', 'Strandvågor'], ons: ['Long and wavy, as if I came from the beach.', 'Långt och vågigt, som om jag kom från stranden.'] },
+  { namn: ['Beach Waves', 'Strandvågor'], ons: ['Long and wavy, as if I just swam in the sea.', 'Långt och vågigt, som om jag nyss badat i havet.'] },
 ];
 export const STILSTEG = [1, 5, 15];           // gånger för brons, silver och guld (varje steg +2 % inkomst)
 export const UPPDRAG = {

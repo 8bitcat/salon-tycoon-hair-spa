@@ -1,83 +1,20 @@
-// Skärmbilder till App Store ur det riktiga spelet (aldrig startbilden, APPLE-FEL B 2.3.3), stående, utan rubriker.
-//   node tools/storebilder.cjs [en|sv|de…|alla]   → app/store/skarmbilder/<spelspråk>/iphone69-N.png (1320×2868)
-//   node tools/storebilder.cjs iap                → app/store/iap/granskning.jpg (butiken med köpen, 1206×2622)
-// Bara 6,9" behövs: Apple skalar ner till 6,5" (UIDeviceFamily [1], ingen iPad).
-// Sparfilen (en biograf på nivå 7 med fem salonger) spelas fram av provspelaren (window.SPEL.bot) första gången: app/store/spar.json.
-// Bilderna har en rubrik överst (K27, texterna är L()-par i spel.js): 1 kön till kassan och film i salong 1, 2 filmen rullar,
-// 3 byggmenyn, 4 vägen till Premiärpalatset, 5 affischsamlingen.
-const fs = require('fs'), path = require('path'), http = require('http');
-const { chromium } = require('D:/Qisy/QISYFrontend/QISYFrontend-1/node_modules/playwright');
-const ROT = path.resolve(__dirname, '..'), SPEL = path.join(ROT, 'spel'), SPAR = path.join(ROT, 'app', 'store', 'spar.json');
-const ALLA = ['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms'];
-const IAP = process.argv[2] === 'iap';
-const SPRAK = IAP ? ['en'] : process.argv[2] === 'alla' ? ALLA : process.argv[2] ? [process.argv[2]] : ['en', 'sv'];
-const VP = IAP ? { w: 402, h: 874 } : { w: 440, h: 956 };   // × 3 = 1206×2622 / 1320×2868
-const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.json': 'application/json', '.m4a': 'audio/mp4', '.ttf': 'font/ttf' };
-setTimeout(() => { console.error('tidsgräns'); process.exit(2); }, 1800000);
-
-const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(SPEL) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end(); }
-  s.writeHead(200, { 'Content-Type': TYP[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); }).listen(0, '127.0.0.1', async () => {
-  const port = srv.address().port, fel = [];
-  const br = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11'] });
-  const blockera = (pg) => pg.route(/stats\.8bitcat\.io|appar\.8bitcat\.io|cinema\.8bitcat\.io|github\.io/, (r) => r.fulfill({ status: 503, body: '' }));
-  // sparfilen: provspelaren spelar fram en biograf med fem salonger, personal och affischer
-  if (!fs.existsSync(SPAR)) {
-    const pg = await br.newPage({ viewport: { width: VP.w, height: VP.h } }); await blockera(pg);
-    await pg.goto(`http://127.0.0.1:${port}/index.html?lang=en`);
-    await pg.waitForFunction(() => window.SPEL, null, { timeout: 60000 });
-    await pg.evaluate(() => { window.SPEL.guideHoppa(); window.SPEL.X().ko.length = 0; window.SPEL.stang(); });
-    for (let i = 0; i < 6000; i++) {
-      const s = await pg.evaluate(() => { const W = window.SPEL; W.X().ko.length = 0; W.X().modal = null; W.X().fira = null; W.spola(5); W.bot({ tryck: true }); const S = W.S(); S.mynt += Math.round((S.ips || 0) * 120); /* som tid borta */ return { niva: S.niva, sal: S.sal.length }; });
-      if (s.niva >= 6 && s.sal >= 5) break;
-    }
-    const S = await pg.evaluate(() => { const W = window.SPEL, S = W.S(); S.mynt = 148250; S.bilj = 85; S.notisFragad = true; S.sessioner = 30; S.erbj.start = 1; S.erbj.roda = 1; S.dag.senast = W.VA.idag(); S.nytt = {}; W.VA.spara(); return S; });
-    fs.mkdirSync(path.dirname(SPAR), { recursive: true }); fs.writeFileSync(SPAR, JSON.stringify(S));
-    console.log(`sparfil: nivå ${S.niva + 1}, ${S.sal.length} salonger, ${S.saker.length} saker`); await pg.close();
-  }
-  const spar = JSON.parse(fs.readFileSync(SPAR, 'utf8'));
-  for (const lang of SPRAK) {
-    const pg = await br.newPage({ viewport: { width: VP.w, height: VP.h }, deviceScaleFactor: 3 });
-    pg.on('pageerror', (e) => fel.push(`${lang}: ${e.message}`));
-    await blockera(pg);
-    await pg.addInitScript((s) => { if (!sessionStorage.getItem('lagd')) { localStorage.clear(); s.sist = Date.now(); localStorage.setItem('salontycoon.spel', JSON.stringify(s)); sessionStorage.setItem('lagd', '1'); } }, spar);
-    await pg.goto(`http://127.0.0.1:${port}/index.html?lang=${lang}&notch=1${IAP ? '&testkop=1' : ''}`);
-    await pg.waitForFunction(() => window.SPEL, null, { timeout: 60000 });
-    const ev = (f, a) => pg.evaluate(f, a);
-    const stang = () => ev(() => { window.SPEL.X().ko.length = 0; window.SPEL.stang(); });
-    const tryck = async (re) => { const k = (await ev(() => window.SPEL.kn())).find((k) => re.test(k.id || '')); if (!k) { fel.push(`${lang}: ingen tryckyta ${re}`); return; } await pg.mouse.click(k.x + k.w / 2, k.y + k.h / 2); await pg.waitForTimeout(600); };
-    await pg.waitForTimeout(1500); await stang(); await pg.waitForTimeout(400);
-    if (IAP) {
-      const mapp = path.join(ROT, 'app', 'store', 'iap'); fs.mkdirSync(mapp, { recursive: true });
-      await tryck(/^flik-butik$/); await pg.waitForTimeout(500);
-      await pg.screenshot({ path: path.join(mapp, 'granskning.jpg'), type: 'jpeg', quality: 92 });
-      console.log('✓ app/store/iap/granskning.jpg'); await pg.close(); continue;
-    }
-    const mapp = path.join(ROT, 'app', 'store', 'skarmbilder', lang); fs.mkdirSync(mapp, { recursive: true });
-    for (const f of fs.readdirSync(mapp)) if (f.startsWith('iphone69-')) fs.unlinkSync(path.join(mapp, f));
-    let n = 0; const bild = async (vanta) => { await pg.waitForTimeout(vanta); n++; await pg.screenshot({ path: path.join(mapp, `iphone69-${n}.png`) }); };
-    // låt biografen gå en stund så att publiken sitter i salongerna och köar i lobbyn
-    // Varje bild har en rubrik överst (K27): SPEL.rubrik(nr) ritar den i spelets stil och flyttar ner spelet under den.
-    // full(i) spolar tills salong i visar film för nästan fullsatt salong.
-    const full = (i) => ev((i) => { const W = window.SPEL, R = W.R(); if(i < 0) i = R.sal.length - 1; for(let n = 0; n < 400; n++){ const r = R.sal[i], alla = r.plats.flat(), sitter = alla.filter(a => a && a.lage === 'sitter').length; if(r.lage === 'film' && sitter >= alla.length * 0.8 && r.t < 8) break; W.spola(0.5); }
-      W.X().ko.length = 0; W.stang(); W.X().fira = null; }, i);
-    await ev(() => { window.SPEL.spola(45); });
-    // 1 kärnmomentet: kö till kassorna, mynt som flyger och film i salong 1
-    await ev(() => window.SPEL.rubrik(0)); await full(0); await ev(() => { window.SPEL.X().cam.y = 99999; }); await pg.waitForTimeout(500);
-    await ev(() => { window.SPEL.X().cam.y -= 150; }); await pg.waitForTimeout(1200); await stang();
-    // välj en bildruta där minst två mynt flyger och inget av dem ligger över listerna överst, och håll kvar mynten där
-    await pg.waitForFunction(() => { const W = window.SPEL, X = W.X(), V = W.V(), fl = X.flyg.filter(f => f.t >= 0);
-      const y = (f) => { const u = Math.min(1, f.t / f.dur), e = u * u * (3 - 2 * u); return f.y0 + (V.ST + 30 - f.y0) * e - Math.sin(u * Math.PI) * 70; };
-      if(fl.length < 2 || fl.some(f => y(f) < V.hud + 24)) return false; for(const f of X.flyg){ f.t *= 1000; f.dur *= 1000; } return true; }, null, { polling: 'raf', timeout: 8000 }).catch(() => {});
-    await bild(0); await ev(() => { window.SPEL.X().flyg.length = 0; });
-    // 2 filmen rullar i den översta salongen
-    await ev(() => window.SPEL.rubrik(1)); await full(-1); await ev(() => { window.SPEL.X().cam.y = -99999; }); await pg.waitForTimeout(1500); await stang(); await bild(200);
-    await ev(() => window.SPEL.rubrik(2)); await tryck(/^flik-bygg$/); await bild(300); await stang(); await pg.waitForTimeout(300);   // 3 byggmenyn
-    await ev(() => window.SPEL.rubrik(3)); await tryck(/^mal$/); await bild(400); await stang(); await pg.waitForTimeout(300);        // 4 vägen till Premiärpalatset
-    await ev(() => window.SPEL.rubrik(4)); await tryck(/^flik-film$/); await bild(300); await stang();                                // 5 affischsamlingen
-    console.log(`✓ ${lang}: ${n} bilder`);
-    await pg.close();
-  }
-  await br.close(); srv.close();
-  if (fel.length) { console.log('FEL:\n' + [...new Set(fel)].join('\n')); process.exit(1); }
-  process.exit(0);
-});
+// App Store-bilderna ur det riktiga spelet, med rubrik överst (K27, app/bildtexter-<språk>.json).
+//   node tools/storebilder.cjs en,sv | alla   → app/store/skarmbilder/<språk>/iphone69-N.png (1320×2868)
+//   node tools/storebilder.cjs iap            → app/store/iap/granskning.jpg (butiken, 1242×2208)
+const K = require('./skott.cjs'), { spar } = require('./spar.cjs'), fs = require('fs'), path = require('path'); const ROT = path.join(__dirname, '..'), A = process.argv[2] || 'en', ALLA = 'en,sv,de,fr,es,it,pt,nl,da,nb,fi,pl,tr,id,ms'; const VISA = 'height:auto';
+const E = (T, f, a) => T.p.evaluate(f, a); const rena = () => { __spel.stangKort(true); __spel.stangLada(true); document.querySelector('#besked').classList.remove('syns'); };
+async function sprak(b, s, l){
+  const txt = JSON.parse(fs.readFileSync(path.join(ROT, 'app', `bildtexter-${l}.json`), 'utf8')), mapp = path.join(ROT, 'app', 'store', 'skarmbilder', l); fs.mkdirSync(mapp, { recursive: true });
+  const o = { w: 400, h: 780, skala: 3, notch: false, q: 'lang=' + l }, bilder = [], tag = async (T) => bilder.push((await T.p.screenshot()).toString('base64')); const dag = 1, guld = { gava: { dag: new Date().toLocaleDateString('sv-SE'), n: 2, svit: 2 }, pass: 0 };
+  const T = await K.telefon(b, s, { ...o, spar: spar('mitt', { ...guld, spegel: 40 }) }), S = await K.telefon(b, s, { ...o, spar: spar('slut', guld) });
+  await T.sek(38); await S.sek(60); for(const X of [T, S]) await E(X, rena);
+  await E(T, () => { const S = __spel.sal; for(let i = 0; i < 400 && !(S.hogar.filter((h) => ['klipp', 'tvatt'].includes(h.k)).length >= 3 && S.kunder.some((k) => k.spegel)); i++) __spel.steg(.05); __spel.stangKort(true); __spel.scen.aka(160, true); }); await T.vant(120); await tag(T);
+  await E(T, () => { const S = __spel.sal; let k = S.kunder.find((k) => k.spegel); if(!k){ k = S.kunder.find((k) => k.rum === 'klipp'); S.spegla(k); } k.ut = { hy: 1, fr: 0, hf: 2, kl: 4, roll: null }; k.onskar = 7; k.val = [4, 7, 2]; __spel.R.spegelKort(k); }); await T.vant(350); await tag(T); await E(T, rena);
+  await E(T, () => { const S = __spel.sal; S.S.rum.bastu = { niva: 1, st: [1, 0, 0, 0], pers: 0, klar: Date.now() + 1500e3 }; __spel.scen.aka(400, true); __spel.steg(.05); }); await T.vant(150); await tag(T);
+  await E(S, () => __spel.R.personalLada()); await S.vant(350); await tag(S); await E(S, rena); await E(S, () => __spel.scen.aka(330, true)); await S.vant(150); await E(S, () => { __spel.R.rumLada('naglar'); document.querySelector('[data-id="dg"]').click(); }); await S.vant(700); await tag(S); await E(S, rena); await E(S, () => { const L = __spel.sal; L.kunder = L.kunder.filter((k) => !['sjo', 'hud', 'bar', 'pool', 'bastu'].includes(k.rum)); for(const [r, p, v] of [['sjo', 0, 1], ['sjo', 1, 4], ['sjo', 2, 8], ['hud', 0, 3], ['hud', 3, 2], ['bar', 0, 7], ['bar', 1, 10], ['bar', 2, 5], ['pool', 2, 4], ['pool', 3, 1], ['bastu', 2, 6]]){ const k = L.nyKund({ vill: [r] }); Object.assign(k, { rum: r, pl: p, lage: 'jobb', t: 2, tid: 60, vem: null, vag: [] }); k.ut.fr = v; if(r !== 'bar') k.ut.roll = 'rock'; } L.hogar = L.hogar.filter((h) => !['sjo', 'hud', 'pool', 'bastu'].includes(h.k)); __spel.scen.aka(9999, true); }); await S.vant(150); await tag(S);
+  if(T.fel.length || S.fel.length) console.log(l, T.fel, S.fel); await T.c.close(); await S.c.close();
+  const c = await b.newContext({ viewport: { width: 440, height: 956 }, deviceScaleFactor: 3 }), p = await c.newPage(); await p.goto(`http://127.0.0.1:${s.address().port}/ark.html`); 
+  for(let i = 0; i < 6; i++){ await p.evaluate(async ([t, d, i]) => { const { markis, url: u } = await import('/js/ikon.js').then(async (m) => ({ markis: m.url('markis', m.markis), url: m.url })); document.body.innerHTML = `<style>@font-face{font-family:J;src:url(fonts/Jersey10.ttf)}*{box-sizing:border-box}html,body{margin:0;background:${['#7cc4a4', '#e88a9a', '#7cc4a4', '#e88a9a', '#7cc4a4', '#3e9ad0'][i]};overflow:hidden}.m{position:absolute;left:0;right:0;top:0;height:28px;background:url(${markis}) center/48px 28px repeat-x}h1{position:absolute;left:14px;right:14px;top:34px;height:112px;margin:0;display:grid;place-items:center;text-align:center;font:400 54px/.92 J;color:#fff8ec;text-shadow:0 4px #4a2e30,4px 0 #4a2e30,-4px 0 #4a2e30,0 -4px #4a2e30,3px 3px #4a2e30,-3px 3px #4a2e30,3px -3px #4a2e30,-3px -3px #4a2e30,0 8px #4a2e30;text-wrap:balance}img{position:absolute;left:20px;top:152px;width:400px;height:780px;outline:4px solid #4a2e30;box-shadow:0 0 0 8px #fff8ec,0 0 0 12px #4a2e30}</style><div class="m"></div><h1></h1><img src="data:image/png;base64,${d}">`; const h = document.querySelector('h1'); h.textContent = t; await document.fonts.load('54px J'); let f = 54; while(f > 34 && (h.scrollHeight > 114 || h.scrollWidth > h.clientWidth)) h.style.fontSize = (f -= 2) + 'px'; await document.querySelector('img').decode(); }, [txt[i], bilder[i], i]); await p.screenshot({ path: path.join(mapp, `iphone69-${i + 1}.png`) }); }
+  await c.close(); console.log('✓', l); }
+(async () => { const s = await K.server(), b = await K.starta(); if(A === 'iap'){ const T = await K.telefon(b, s, { w: 414, h: 736, skala: 3, notch: false, q: 'lang=en', spar: spar('mitt', { pass: 0, erb: Date.now() }) }); await T.sek(10); await E(T, rena); await E(T, () => __spel.R.butikLada()); await T.vant(500); fs.mkdirSync(path.join(ROT, 'app/store/iap'), { recursive: true }); await T.p.screenshot({ path: path.join(ROT, 'app/store/iap/granskning.jpg'), type: 'jpeg', quality: 92 }); console.log('✓ iap'); process.exit(); }
+  const L = (A === 'alla' ? ALLA : A).split(','); for(let i = 0; i < L.length; i += 3) await Promise.all(L.slice(i, i + 3).map((l) => sprak(b, s, l))); process.exit(); })().catch((e) => { console.error(e.message.slice(0, 500)); process.exit(1); });

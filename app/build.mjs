@@ -12,7 +12,7 @@ fs.rmSync(WWW, { recursive: true, force: true });
 fs.mkdirSync(WWW, { recursive: true });
 
 // spelet: index.html och js/ måste finnas; audio/ och assets/ följer med när de finns
-for (const f of ['index.html', 'js', 'fonts', 'audio', 'assets']) {
+for (const f of ['index.html', 'stil.css', 'js', 'fonts', 'audio', 'assets']) {
   if (!fs.existsSync(path.join(SPEL, f))) { if (f === 'audio' || f === 'assets') { console.warn(`⚠ spel/${f} saknas än – hoppas över`); continue; } throw new Error(`saknas i spelet: spel/${f}`); }
   fs.cpSync(path.join(SPEL, f), path.join(WWW, f), { recursive: true, filter: (src) => !/README\.md$|CREDITS\.md$/.test(src) && !/[\\/]_preview([\\/]|$)/.test(src) });
 }
