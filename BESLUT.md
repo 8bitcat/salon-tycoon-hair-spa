@@ -17,3 +17,26 @@ Varje rad är ett rekommenderat val som jag tog utan att fråga (uppdraget 2026-
 - **Ljuden** är valda på mått (längd, nivå, tystnad) och inte provlyssnade.
 - **Översättningarna** (13 språk) är inte lästa av någon med språket som modersmål.
 - **Undertitel:** «Idle Beauty Spa & Hair Games» från konceptet. Svenska: «Bygg din egen frisörsalong».
+
+## Kontroll före inskick (2026-12-22)
+
+Kört med `node tools/testa.cjs` (riktiga tryck, 390×844, 430×932 och 375×667, 59 punkters notch och 34 punkters hemlinje avdragna).
+
+| Regel | Resultat |
+|---|---|
+| 1c guiden: riktiga knappar, nedtonat, fel tryck skakar, hoppa över, öppna igen | ✓ 24 prov |
+| K1 minst 44 punkter, K2 inom säkra ytan, inget bakom något annat | ✓ mätt i alla menyer |
+| K3 text under ikoner, K4 texten får plats | ✓ mätt på 15 språk |
+| K9 en ruta i taget, högst en öppnas själv | ✓ |
+| K10 nästa mål med siffror, K11 låst säger varför | ✓ |
+| K13 första kunden vid disken inom 5 s | ✓ |
+| K16–K18 övergångar 0,2 s, belöningar flyger till räknaren, nivå och nytt rum firas | ✓ filmat |
+| K21 händelser i statistiken | ✓ |
+| K22–K23 köp vid brist högst en gång per pass, aldrig i guiden eller pass 1, startpaket från pass 3 | ✓ |
+| K24 alla köp syns utan att rulla på 390×844 | ✓ |
+| K26 egen notisfråga efter första nivån | ✓ |
+| K27 rubrik på alla butiksbilder, den första visar salongen i gång | ✓ |
+| Likhet mot våra andra spel (4.3a), gränsen är 30 % | ✓ högst 26 % |
+| Prisord i metadata, tredjepartsmaterial, extern hårdvara, ATT | ✓ inget |
+| Ikon och startbild är spelets egna, namnet på telefonen är «Salon Tycoon» | ✓ |
+| Ljudfiler med status 0 godtas (js/ljud.js) | ✓ i koden, inte lyssnat på telefon |
