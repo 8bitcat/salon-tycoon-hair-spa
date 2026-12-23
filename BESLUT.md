@@ -102,3 +102,16 @@ Enligt `D:\GamesProjects\OMRITNING.md`. Samma stil (Drömgården), samma mått o
 - **Inskicket är orört:** 1.0 (bygge 1) väntar på granskning. Nya butiksbilder och ny ikon går med i 1.0.1.
 - **Prov:** 750 av 750 före de sista småändringarna. Slutkörningen gav 744 av 746: guiden fick slut på tid i båda storlekarna när datorn var
   hårt belastad, och gick sedan igenom 24 av 24 tre gånger i rad för sig. Likhet högst 19 %.
+
+## Balansen: bygge 6 av 1.0 (23 dec 2026)
+Mätt med balansagenten (`C:\GamesProjects\balansagenten`, spel `salontycoonhairspa`). Bygge 5 missade fyra saker som syntes i mätningen: bortavaro
+gav 25 gånger mer än spelandet, fyra dagar av fjorton var utan något nytt, köpen kom för glest och uppdragens tema tog slut på fem minuter.
+- **Bortavaro** ger 2,5 % av inkomsten (förut 30 %). Priser, gränser och nivågåvor från nivå 7 är nedräknade i samma takt. Kassans 8 och 12 timmar är kvar.
+- **Tempo:** nivå 10 dag 23 och allt upplåst dag 24. Den ivriga spelaren i tools/sim.mjs når nivå 10 dag 19.
+- **En ny stamkund om dagen**, i ordning, de första två veckorna. Förut kom tre redan första dagen.
+- **Rosetter** ges av uppdrag, spegelstilar, gåvor och rusning, inte av varje kund. Temats saker kostar 60, 240 och 500.
+- **Hoppa över väntan:** 10 min = 6, 45 min = 16, 2 h = 30 och 6 h = 62 diamanter. Första gången är gratis. Uppdragen ger 4 diamanter (förut 8).
+- **En missad dag** tar inte längre gåvobonusen. **Högst ett köperbjudande per pass**, oavsett sort.
+- **Butiken** visar startpaketet först, sedan engångsköpen och sist diamanterna. «200 diamanter = pris» står där diamanter används.
+- Köpens priser och innehåll är oförändrade. Takten styrs av `BALANS` överst i spel/js/data.js.
+- **Prov:** alla delar godkända, menyer på 15 språk, nytt prov `node tools/testa.cjs balans`.

@@ -69,13 +69,13 @@ sal.pa('dorr', () => ljud('dorr')).pa('start', (k) => { const p = scen.kundPos(k
 function nyttPass(){
   S.pass++; sal.dag(R.idag()); const borta = S.sist ? (nu() - S.sist) / 1000 : 0, klara = [...RUMSID.filter((k) => S.rum[k]?.klar && S.rum[k].klar <= nu()), ...(S.radKlar && S.radKlar <= nu() ? ['rad'] : [])]; recVisad = false; R.fattas.visat = false; passT = 0;
   if(!S.guide || guide.pa) return; if(borta > 300) R.tillbakaKort(sal.franvaro(borta), klara); else if(borta > 20){ const f = sal.franvaro(borta); sal.fa(f.mynt); S.glans += f.glans; }
-  if(S.pass >= 3 && S.niva >= 2 && !S.erb && !S.agt.startpaket && !S.agt.allt){ S.erb = nu(); if(borta <= 300) ko(R.startErbjudande); } R.hamtaGavor().catch(() => {}); spara();
+  if(S.pass >= 3 && S.niva >= 2 && !S.erb && !S.agt.startpaket && !S.agt.allt){ S.erb = nu(); if(borta <= 300){ R.fattas.visat = true; ko(R.startErbjudande); } } R.hamtaGavor().catch(() => {}); spara();
 }
 let recVisad = false, passT = 0, tips = 0;
 function efterGuide(){ sal.nyKund(); scen.aka(-999); besked(L(['The salon is open!', 'Salongen är öppen!']), 'sax2'); }
 function sakta(){ // en gång i sekunden: kön, tips om vad man kan göra
-  if(!recVisad && S.pass >= 2 && S.niva >= 2 && S.niva <= 3 && !S.agt.receptionist && !sal.trangt && sal.ute().length >= 5 && !oppen() && passT > 40){ recVisad = true; ko(R.recErbjudande); }
-  if(!guide.pa && S.lyxT && S.lyxT < nu() && !S.tips.lyx && !S.agt.lyx && !oppen()){ S.tips.lyx = 1; ko(R.lyxSlutKort); }
+  if(!recVisad && !R.fattas.visat && S.pass >= 2 && S.niva >= 2 && S.niva <= 3 && !S.agt.receptionist && !sal.trangt && sal.ute().length >= 5 && !oppen() && passT > 40){ recVisad = R.fattas.visat = true; ko(R.recErbjudande); }
+  if(!guide.pa && S.lyxT && S.lyxT < nu() && !S.tips.lyx && !S.agt.lyx && !R.fattas.visat && !oppen()){ S.tips.lyx = 1; R.fattas.visat = true; ko(R.lyxSlutKort); }
   if(!guide.pa && S.guide && !oppen() && !S.tips.tvatt && S.mynt >= RUM.tvatt.pris && !S.rum.tvatt){ S.tips.tvatt = 1; scen.akaTill('tvatt'); besked(L(['You can afford the Wash Corner. Tap it!', 'Du har råd med Tvätthörnan. Tryck på den!']), 'tvatt'); }
 }
 let sist = performance.now(), t1 = 0, tS = 0, dolt = 0;

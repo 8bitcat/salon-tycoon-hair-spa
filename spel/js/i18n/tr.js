@@ -71,7 +71,6 @@ export default {
   "Collect!": "Al!",
   "{0} rosettes to go. Goals and mirror styles give rosettes.": "{0} rozet kaldı. Görevler ve ayna stilleri rozet verir.",
   "Lovely!": "Çok güzel!",
-  "Day {0} in a row: +{1}%": "Üst üste {0}. gün: +%{1}",
   "Miss a day? You still keep your place.": "Bir gün kaçırsan da yerin kaybolmaz.",
   "Open the box": "Kutuyu aç",
   "+{0} diamonds": "+{0} elmas",
@@ -519,4 +518,7 @@ export default {
   "+{0}% while away": "Sen yokken +%{0}",
   "Theme Pack": "Tema Paketi",
   "All three theme decorations, theme hats for your guests and 300 diamonds.": "Temanın üç süsü, müşterilerin için tema şapkaları ve 300 elmas.",
+  "Free": "Bedava",
+  "Gift bonus: +{0}%": "Hediye bonusu: +%{0}",
+  "{0} diamonds = {1}": "{0} elmas = {1}",
 };

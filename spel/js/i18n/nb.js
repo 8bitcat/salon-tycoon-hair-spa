@@ -71,7 +71,6 @@ export default {
   "Collect!": "Hent!",
   "{0} rosettes to go. Goals and mirror styles give rosettes.": "Rosetter som mangler: {0}. Oppdrag og speilstiler gir rosetter.",
   "Lovely!": "Så fint!",
-  "Day {0} in a row: +{1}%": "Dag {0} på rad: +{1} %",
   "Miss a day? You still keep your place.": "Går du glipp av en dag, beholder du plassen din.",
   "Open the box": "Åpne esken",
   "+{0} diamonds": "+{0} diamanter",
@@ -519,4 +518,7 @@ export default {
   "+{0}% while away": "+{0} % mens du er borte",
   "Theme Pack": "Temapakke",
   "All three theme decorations, theme hats for your guests and 300 diamonds.": "Alle de tre temapyntene, temahatter til kundene og 300 diamanter.",
+  "Free": "Gratis",
+  "Gift bonus: +{0}%": "Gavebonus: +{0} %",
+  "{0} diamonds = {1}": "{0} diamanter = {1}",
 };

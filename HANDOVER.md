@@ -14,6 +14,10 @@ Koncept: `KONCEPT.md`. Alla val och K1–K27-kontrollen: `BESLUT.md`.
 - **Bygge 5 av 1.0** har all grafik omritad av Opus 5.6 (och allt från bygge 4). Det är bara för TestFlight.
   Före och efter: https://kingensdator.taildec823.ts.net/rapport/salon-tycoon-hair-spa-omritning/
 
+- **Balansen** är mätt (BESLUT.md «Balansen»). Ändras priser, belöningar, tider eller nivåer: kopiera `spel/js` till
+  `C:\GamesProjects\balansagenten\kopior\salontycoonhairspa\js`, kör `node agent.mjs salontycoonhairspa --fron 3 --samtidigt 2` och
+  `node krav.mjs salontycoonhairspa`. Den ska svara I BALANS före varje bygge.
+
 ## Nästa steg
 1. **När 1.0 är godkänd:** pusha och släpp ändringar som självuppdatering: `node tools/slapp.mjs 1.0.1 "Vad som är nytt"`.
    Aldrig medan en version ligger hos App Review.

@@ -71,7 +71,6 @@ export default {
   "Collect!": "Ophalen!",
   "{0} rosettes to go. Goals and mirror styles give rosettes.": "Rozetten te gaan: {0}. Je krijgt ze met doelen en spiegelstijlen.",
   "Lovely!": "Wat mooi!",
-  "Day {0} in a row: +{1}%": "Dag {0} op rij: +{1}%",
   "Miss a day? You still keep your place.": "Dagje gemist? Je reeks blijft gewoon staan.",
   "Open the box": "Open het doosje",
   "+{0} diamonds": "+{0} diamanten",
@@ -519,4 +518,7 @@ export default {
   "+{0}% while away": "+{0}% als je weg bent",
   "Theme Pack": "Themapakket",
   "All three theme decorations, theme hats for your guests and 300 diamonds.": "Alle drie de themadecoraties, themahoedjes voor je klanten en 300 diamanten.",
+  "Free": "Gratis",
+  "Gift bonus: +{0}%": "Cadeaubonus: +{0}%",
+  "{0} diamonds = {1}": "{0} diamanten = {1}",
 };

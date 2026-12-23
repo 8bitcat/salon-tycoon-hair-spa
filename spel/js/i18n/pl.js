@@ -71,7 +71,6 @@ export default {
   "Collect!": "Odbierz!",
   "{0} rosettes to go. Goals and mirror styles give rosettes.": "Brakuje rozetek: {0}. Dostaniesz je za cele i fryzury przy lustrze.",
   "Lovely!": "Cudownie!",
-  "Day {0} in a row: +{1}%": "Dzień {0} z rzędu: +{1}%",
   "Miss a day? You still keep your place.": "Opuścisz dzień? Twoje miejsce i tak zostaje.",
   "Open the box": "Otwórz pudełko",
   "+{0} diamonds": "Diamenty: +{0}",
@@ -519,4 +518,7 @@ export default {
   "+{0}% while away": "+{0}% pod twoją nieobecność",
   "Theme Pack": "Pakiet tematyczny",
   "All three theme decorations, theme hats for your guests and 300 diamonds.": "Trzy dekoracje z tematu, tematyczne czapki dla gości i 300 diamentów.",
+  "Free": "Gratis",
+  "Gift bonus: +{0}%": "Premia za prezent: +{0}%",
+  "{0} diamonds = {1}": "Diamenty: {0} = {1}",
 };

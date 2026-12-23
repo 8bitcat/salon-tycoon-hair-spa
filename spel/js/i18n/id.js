@@ -71,7 +71,6 @@ export default {
   "Collect!": "Ambil!",
   "{0} rosettes to go. Goals and mirror styles give rosettes.": "{0} roset lagi. Misi dan gaya di cermin memberi roset.",
   "Lovely!": "Cantik!",
-  "Day {0} in a row: +{1}%": "Hari ke-{0} berturut-turut: +{1}%",
   "Miss a day? You still keep your place.": "Terlewat sehari? Urutanmu tetap aman.",
   "Open the box": "Buka kotaknya",
   "+{0} diamonds": "+{0} berlian",
@@ -519,4 +518,7 @@ export default {
   "+{0}% while away": "+{0}% saat kamu pergi",
   "Theme Pack": "Paket Tema",
   "All three theme decorations, theme hats for your guests and 300 diamonds.": "Ketiga dekorasi tema, topi tema untuk tamumu, dan 300 berlian.",
+  "Free": "Gratis",
+  "Gift bonus: +{0}%": "Bonus hadiah: +{0}%",
+  "{0} diamonds = {1}": "{0} berlian = {1}",
 };
