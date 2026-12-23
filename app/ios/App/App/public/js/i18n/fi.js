@@ -71,7 +71,6 @@ export default {
   "Collect!": "Nouda!",
   "{0} rosettes to go. Goals and mirror styles give rosettes.": "Ruusukkeita puuttuu: {0}. Saat niitä tehtävistä ja peilityyleistä.",
   "Lovely!": "Ihanaa!",
-  "Day {0} in a row: +{1}%": "{0}. päivä putkeen: +{1} %",
   "Miss a day? You still keep your place.": "Vaikka päivä jäisi väliin, paikkasi säilyy.",
   "Open the box": "Avaa paketti",
   "+{0} diamonds": "+{0} timanttia",
@@ -519,4 +518,7 @@ export default {
   "+{0}% while away": "+{0} % poissa ollessasi",
   "Theme Pack": "Teemapaketti",
   "All three theme decorations, theme hats for your guests and 300 diamonds.": "Teeman kaikki kolme koristetta, teemahatut asiakkaille ja 300 timanttia.",
+  "Free": "Ilmainen",
+  "Gift bonus: +{0}%": "Lahjabonus: +{0} %",
+  "{0} diamonds = {1}": "{0} timanttia = {1}",
 };

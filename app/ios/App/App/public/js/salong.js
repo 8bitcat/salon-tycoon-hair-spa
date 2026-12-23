@@ -1,7 +1,7 @@
 // Salongen som modell: kunder, stationer, personal, pengar, nivåer, uppdrag och frånvaro. Ritar ingenting och rör inte
 // webbläsaren, så tools/sim.mjs kan spela veckor på några sekunder. Scenen och menyerna lyssnar med pa(händelse, fn).
 import { Gaster, SARSKILDA, STAMMAL, SERIELON, LYXPROV } from './gaster.js';
-import { RUM, RUMSID, NIVAER, RADER, GLANS1, DEKOR, TEMAN, TEMASTEG, STILAR, STILSTEG, UPPDRAG, UPPDRAGDIA, UPPDRAGROS, GAVOR, MAXRUM, PAR, PARLON } from './data.js';
+import { BALANS, RUM, RUMSID, NIVAER, RADER, GLANS1, DEKOR, TEMAN, TEMASTEG, STILAR, STILSTEG, UPPDRAG, UPPDRAGDIA, UPPDRAGROS, GAVOR, MAXRUM, PAR, PARLON } from './data.js';
 
 export const BREDD = 184, MITTX = 92, REC = 88, RUMH = 104, RUMB = 74;    // samma mått som ritningarna i rum.js
 export const DISK = { x: 40, y: 72 }, DORR = { x: 91, y: 26 };
@@ -18,7 +18,7 @@ export const soffor = (n) => { const P = []; for(let i = 0; i < n; i++) P.push({
 export function nyttSpel(){
   return { v: 2, rad: 1, radKlar: 0, mynt: 0, dia: 10, glans: 0, niva: 1, rum: { klipp: { niva: 1, st: [1, 0, 0, 0], pers: 0 } }, rec: 0, dekor: {}, stil: {}, agt: {}, boost: 0, kunder: 0, spegel: 0, stj: 0,
     uppdrag: null, gava: { dag: '', n: 0, svit: 0 }, tema: { v: -1, ros: 0, tagna: 0 }, guide: 0, tips: {}, pass: 0, dagar: 0, sistDag: '', sist: 0, tx: [], erb: 0, namn: -1, notis: 0, idag: 0, brist: 0,
-    prov: {}, stam: {}, svit: 0, rus: { dag: '', bast: 0 }, jag: { hy: 1, fr: 3, hf: 0, kd: 0 }, kd: [0], serier: [], lyxT: 0, hattar: [], ort: 'hem', andra: 0 };
+    prov: {}, stam: {}, svit: 0, rus: { dag: '', bast: 0 }, jag: { hy: 1, fr: 3, hf: 0, kd: 0 }, kd: [0], serier: [], lyxT: 0, hattar: [], ort: 'hem', andra: 0, hoppat: 0, nyStam: '' };
 }
 
 export class Salong {
@@ -52,7 +52,7 @@ export class Salong {
     return kap.reduce((s, { k, c }) => s + this.lon(k) * (1 + this.effekt(k, 'dricks') / 100) * Math.min(c, floden * snitt / tot), 0); }
   behandlingar(){ const n = this.byggda().length; return Math.min(3, 1 + (n - 1) * .45); }
   intervall(){ const n = RUMSID.reduce((a, k) => a + (this.byggt(k) ? this.antal(k) : 0), 0); return Math.max(1.1, 7.5 / (1 + n * .28)); }
-  prisUpp(k){ const r = this.S.rum[k]; return Math.round((k === 'klipp' ? 120 : RUM[k].pris) * .2 * Math.pow(1.34, r.niva - 1) + RUM[k].lon * 2); }
+  prisUpp(k){ const r = this.S.rum[k]; return Math.round((k === 'klipp' ? 120 : RUM[k].pris) * BALANS.upp[0] * Math.pow(BALANS.upp[1], r.niva - 1) + RUM[k].lon * 2); }
   prisStol(k){ const n = this.antal(k); return Math.round(Math.max(RUM[k].pris * .35, k === 'klipp' ? 30 : 0) * [0, 1, 2.6, 6][n]) || 0; }
   prisPers(k){ const n = this.S.rum[k].pers; return Math.round(Math.max(RUM[k].pris * .3, k === 'klipp' ? 60 : 90) * [1, 1.8, 3.6, 7][n]); }
   prisRec(){ return 1200; }
@@ -75,7 +75,8 @@ export class Salong {
   forraMal(){ return this.S.niva < 10 ? NIVAER[this.S.niva - 1].glans : Math.round(NIVAER[9].glans * Math.pow(1.5, this.S.stj) / 1000) * 1000; }
   nastaRum(){ return RUMSID.find((k) => !this.S.rum[k]); }
   byggKvar(k){ const t = k === 'rad' ? this.S.radKlar : this.S.rum[k]?.klar; return t ? Math.max(0, t - this.nu()) : 0; }
-  snabbDia(k){ return Math.max(1, Math.ceil(this.byggKvar(k) / 60000 / 3)); }
+  // första gången man hoppar över en väntan är det gratis. Sedan 10 min = 6, 45 min = 16, 2 h = 30, 6 h = 62
+  snabbDia(k){ const m = this.byggKvar(k) / 60000; return !this.S.hoppat && m > 1 ? 0 : Math.max(1, Math.round(BALANS.hopp[0] * Math.pow(m / 10, BALANS.hopp[1]))); }
   max(k){ return this.S.rum[k].niva >= MAXRUM; }
 
   // ---------- pengar ----------
@@ -86,7 +87,7 @@ export class Salong {
   // ---------- köp i salongen: svarar 'ok' eller vad som fattas ----------
   byggRum(k, i = this.tomma()[0]){ const d = RUM[k]; if(this.S.rum[k]) return 'finns'; if(this.S.niva < d.niva) return 'niva'; if(k === 'sjo' ? this.S.rad < 5 : i == null || !this.tomma().includes(i)) return 'plats'; if(!this.dra(d.pris)) return 'mynt';
     if(k !== 'sjo') LAGE[k] = i; this.S.rum[k] = { pl: k === 'sjo' ? 10 : i, niva: 1, st: [1, 0, 0, 0], pers: 0, klar: this.nu() + d.bygg * 1000 }; this.sag('bygge', k); return 'ok'; }
-  snabba(k){ if(!this.byggKvar(k)) return 'klar'; if(!this.draDia(this.snabbDia(k))) return 'dia'; if(k === 'rad') this.S.radKlar = this.nu(); else this.S.rum[k].klar = this.nu(); return 'ok'; }
+  snabba(k){ if(!this.byggKvar(k)) return 'klar'; const p = this.snabbDia(k); if(p && !this.draDia(p)) return 'dia'; if(!p) this.S.hoppat = 1; if(k === 'rad') this.S.radKlar = this.nu(); else this.S.rum[k].klar = this.nu(); return 'ok'; }
   stall(k, i){ const r = this.S.rum[k]; if(r.st[i]) return 'upptagen'; if(!this.dra(this.prisStol(k))) return 'mynt'; r.st[i] = 1; this.byggOm(); this.sag('stol', k, i); return 'ok'; }
   anstall(k){ const r = this.S.rum[k]; if(r.pers >= this.antal(k)) return 'stol'; if(!this.dra(this.prisPers(k))) return 'mynt'; r.pers++; this.byggOm(); this.sag('anstalld', k); return 'ok'; }
   anstallRec(){ if(this.S.rec) return 'finns'; if(!this.dra(this.prisRec())) return 'mynt'; this.S.rec = 1; this.sag('anstalld', 'rec'); return 'ok'; }
@@ -148,7 +149,7 @@ export class Salong {
     const dr = this.r() < (this.effekt(rum, 'dricks') + this.bonus(k.vem, 'rolig')) / 100; this.nyttHar(k);
     this.hogar.push({ k: rum, i: k.pl, n: Math.round(n) * (dr ? 2 : 1), dr, t: 0, id: this.nr++ }); this.S.glans += Math.floor(RUM[rum].g * (1 + (this.effekt(rum, 'glans') + this.bonus(k.vem, 'noga')) / 100) + this.r()); this.sag('klar', k, rum);
     k.vill.shift(); k.sist = rum; k.visat = false; if(k.sar === 'regn') k.roll = null; k.vem = null; k.stil = 0; k.spegel = false; if(k.vill.length && !k.vill.some((r) => this.ledig(r) >= 0) && this.friaSoffor() <= 0){ k.lage = 'kvar'; k.koll = 0; k.satt = 0; this.nivakoll(); return; } k.lage = 'vidare'; k.rum = null; k.pl = -1; k.ut.roll = k.roll || null;
-    if(!k.vill.length){ this.S.glans += 1; this.S.kunder++; this.S.idag++; this.rakna('kunder', 1); this.ros(1); this.sag('nojd', k); if(k.sar) this.sarKlar(k); } this.nivakoll(); this.vidare(k);
+    if(!k.vill.length){ this.S.glans += 1; this.S.kunder++; this.S.idag++; this.rakna('kunder', 1); this.sag('nojd', k); if(k.sar) this.sarKlar(k); } this.nivakoll(); this.vidare(k);
   }
   // håret är klart strax före behandlingen, så att kunden hinner visa upp det
   nyttHar(k){ if(k.visat) return; k.visat = true; if(k.rum === 'klipp' && (!k.ut.fr || k.stam == null && !k.stylad && k.sar)) k.ut.fr = 1 + Math.floor(this.r() * 10); if(k.rum === 'farg') k.ut.hf = 2 + Math.floor(this.r() * 6); }
@@ -193,7 +194,7 @@ export class Salong {
     for(let i = 0; i < sek * 10; i++){ this.steg(.1); const v = this.vidDisk(); if(v) this.incheckning(v, false); } this.nivakoll = koll; S.radKlar = rk; for(const k of B) S.rum[k].klar -= 1e13; F.forEach((k, i) => { S[k] = f[i]; }); S.uppdrag = JSON.parse(u); S.tema = JSON.parse(t); this.hogar = []; this.spegelT = 5; this.varmer = false; }
   // ---------- frånvaro ----------
   taksek(){ return (this.S.agt.receptionist ? 12 : 8) * 3600; }
-  franvaro(sek){ const t = Math.min(sek, this.taksek()); return { mynt: Math.round(this.inkomst() * t * .3 * (1 + this.alltEffekt('borta') / 100)), glans: Math.round(t / 3600 * (12 + this.byggda().reduce((s, k) => s + RUM[k].g, 0) * 16)), full: sek >= this.taksek(), t }; }
+  franvaro(sek){ const t = Math.min(sek, this.taksek()); return { mynt: Math.round(this.inkomst() * t * BALANS.borta * (1 + this.alltEffekt('borta') / 100)), glans: Math.round(t / 3600 * this.byggda().reduce((s, k) => s + RUM[k].g, 0) * BALANS.bortaGlans), full: sek >= this.taksek(), t }; }
   // ---------- dag, uppdrag, gåva, tema ----------
   dag(d){ const S = this.S; if(S.sistDag !== d){ S.dagar++; S.sistDag = d; S.idag = 0; } if(S.uppdrag?.dag !== d){ const f = [...d].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7), id = Object.keys(UPPDRAG), n = Math.min(2, Math.floor((S.niva - 1) / 3)); S.uppdrag = { dag: d, l: [0, 1, 2].map((i) => { const k = id[(f + i * 2) % id.length]; return { k, mal: UPPDRAG[k].mal[n], n: 0, tagen: 0 }; }) }; }
     const v = Math.floor((this.nu() / 864e5 + 3) / 7); if(S.tema.v !== v) S.tema = { v, ros: 0, tagna: 0 }; }
@@ -204,8 +205,8 @@ export class Salong {
   temaKlar(){ const t = this.S.tema; return t.tagna < 3 && t.ros >= TEMASTEG[t.tagna]; }
   taTema(){ if(!this.temaKlar()) return null; const d = this.tema().steg[this.S.tema.tagna++]; this.S.dekor[d] = (this.S.dekor[d] || 0) + 1; return d; }
   gavaKlar(d){ return this.S.gava.dag !== d; }
-  // en missad dag tar bara bonusen, aldrig kortet man var på
-  taGava(d, igar){ const g = this.S.gava; if(g.dag === d) return null; g.svit = g.dag === igar || !g.dag ? g.svit + 1 : 1; g.dag = d; const G = GAVOR[g.n % 7], b = 1 + Math.min(10, g.svit - 1) * .1, ut = {}; g.n++; if(G.dia) this.faDia(ut.dia = Math.round(G.dia * b)); if(G.mynt) this.fa(ut.mynt = Math.max(100, Math.round(this.inkomst() * 60 * G.mynt * b))); if(G.ros) this.ros(ut.ros = G.ros); return ut; }
+  // en missad dag tar aldrig något: både kortet och bonusen står kvar
+  taGava(d){ const g = this.S.gava; if(g.dag === d) return null; g.svit++; g.dag = d; const G = GAVOR[g.n % 7], b = 1 + Math.min(10, g.svit - 1) * .1, ut = {}; g.n++; if(G.dia) this.faDia(ut.dia = Math.round(G.dia * b)); if(G.mynt) this.fa(ut.mynt = Math.max(100, Math.round(this.inkomst() * 60 * G.mynt * b))); if(G.ros) this.ros(ut.ros = G.ros); return ut; }
   // ---------- köpen i App Store ----------
   ge(k){ const S = this.S; if(k === 'startpaket'){ this.faDia(500); S.dekor.guldpalm = (S.dekor.guldpalm || 0) + 1; S.boost = Math.max(S.boost, this.nu()) + 72e5; S.agt[k] = 1; }
     else if(k === 'receptionist' || k === 'lyx') S.agt[k] = 1; else if(k === 'kista') this.faDia(3000); else if(k === 'pase') this.faDia(200); else if(k === 'tema'){ this.faDia(300); for(const d of this.tema().steg) S.dekor[d] = (S.dekor[d] || 0) + 1; const n = TEMAN.indexOf(this.tema()) + 1; if(!S.hattar.includes(n)) S.hattar.push(n); }
