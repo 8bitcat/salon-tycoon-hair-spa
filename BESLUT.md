@@ -115,3 +115,13 @@ gav 25 gånger mer än spelandet, fyra dagar av fjorton var utan något nytt, k�
 - **Butiken** visar startpaketet först, sedan engångsköpen och sist diamanterna. «200 diamanter = pris» står där diamanter används.
 - Köpens priser och innehåll är oförändrade. Takten styrs av `BALANS` överst i spel/js/data.js.
 - **Prov:** alla delar godkända, menyer på 15 språk, nytt prov `node tools/testa.cjs balans`.
+
+## 1.0 ute, 1.0.1 inskickad (24 dec 2026)
+- **Självuppdatering 1.0.1 släpptes före inskicket,** så att de som redan har spelet slipper vänta på Apple.
+- **Appversion 1.0.1 (bygge 9)** skickades in med ny ikon, 90 nya bilder, nyheter på 15 språk och köpet `tema` ($1.99, priset som butiken i spelet visar).
+- **Butiksbild 4 och 5** visar lördagsrusningen och strandsalongen i stället för två listor. Idle Mining avvisades samma dag enligt 4.3(a), troligen för
+  att bilderna såg ut som syskonspelens.
+- **Likhet:** Pet Shop 25 %, Fashion 21 %, Cinema 18 %, Idle Mining, Hotel, Hospital och Fitness 17 % (gräns 30 %).
+- **Kvarvarande risk:** hjälpfilerna (vänner, ljud, i18n, plattform) är till stor del samma som i syskonspelen.
+- **PPO-testet och Bröllopsveckan** startas när 1.0.1 är ute.
+- **Prov:** nio spelprov och menyer på 15 språk godkända, köp 7/7, I BALANS 21 av 21, inskickskoll 0 fel.
