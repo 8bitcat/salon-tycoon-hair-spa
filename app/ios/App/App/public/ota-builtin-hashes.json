@@ -109,8 +109,8 @@
       "size": 4395
     },
     "index.html": {
-      "sha256": "145ec8484c46cb8ba17d846ff1622e8e6b07fa369628f5e376b901d9f1aa53eb",
-      "size": 1077
+      "sha256": "58d74ab65b7bc150846ef68d9d310e923f655ab9c458d488f65fe91435049c6b",
+      "size": 1116
     },
     "js/config.js": {
       "sha256": "f38b98dae654b257a2e229e37fe26ddcf47e80a8a5a8971b565ec8f6766e13fe",
@@ -133,8 +133,8 @@
       "size": 18261
     },
     "js/guide.js": {
-      "sha256": "2d4308d4cd22fcb18807b5337f0de06b61acbbf6ab92657ab81ae36a3a8755c9",
-      "size": 8156
+      "sha256": "0d2b12325a29df39fb811b0297889cd974be685652a2e64309681463f8f12b64",
+      "size": 8490
     },
     "js/i18n/da.js": {
       "sha256": "a997e7d5f71dbfe3fe815621255067664e7ccec32ffd4631b670000c45bf636b",
@@ -200,6 +200,10 @@
       "sha256": "58fe7315011511f227aa75c7892817d501949ac224b5591f4b4a83f43cd7cce7",
       "size": 7640
     },
+    "js/kopskydd.js": {
+      "sha256": "fb04bfd3aae5dda93fcee85262b00e3e5d8f8d8c86cbe4d96b235efd3f3b1567",
+      "size": 16480
+    },
     "js/ljud.js": {
       "sha256": "fccd28d603741ef39aa1a3fbcf8cd2c323dafd2608342a464fd9350ff45d919d",
       "size": 4506
@@ -209,8 +213,8 @@
       "size": 18
     },
     "js/plattform.js": {
-      "sha256": "999edb6abd45c77b23cd2bb20f4d0a4bbfc927dbcd1506ba7de46988140b3ffb",
-      "size": 18207
+      "sha256": "b8985ecf54b9d713f9a911a6e342b5d48520676c1c4260b5a5386dd24cec89c0",
+      "size": 18299
     },
     "js/rum.js": {
       "sha256": "a4f142dfb5bbcdef61104d342dfd18f09389473eddd7886f68e45538e70f162e",

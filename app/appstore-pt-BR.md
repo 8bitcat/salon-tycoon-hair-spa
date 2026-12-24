@@ -48,6 +48,20 @@ Dez níveis levam você do salão da esquina a um spa à beira do lago. Tudo é 
 O jogo é grátis e não tem anúncios. As compras são opcionais e deixam tudo mais rápido ou mais bonito. Dá para chegar a todas as salas e a todos os níveis sem pagar.
 ```
 
+**What's New**
+```
+Todos os gráficos foram redesenhados: clientes, salas, móveis, a rua, o lago e cada ícone.
+
+- O momento do espelho agora tem três etapas: penteado, cor e maquiagem
+- Doze clientes fiéis com suas próprias histórias, um rosto novo por dia
+- Noivas, crianças, estrelas e clientes pegos pela chuva
+- Um sábado movimentado para vencer
+- Um segundo salão na praia quando o primeiro estiver completo
+- Séries de móveis, roupas e um estilo só seu
+- Compartilhe uma imagem de antes e depois
+- Metas mais claras até cada nível
+```
+
 **Keywords**
 ```
 unhas,manicure,maquiagem,cabelo,penteado,barbeiro,massagem,sauna,visual,simulador,pixel,gerenciar

@@ -48,6 +48,20 @@ Sepuluh level membawamu dari salon pojok ke spa di tepi danau. Semuanya digambar
 Game ini gratis dimainkan, tanpa iklan. Pembelian bersifat opsional dan membuat semuanya lebih cepat atau lebih mewah. Setiap ruangan dan setiap level bisa dicapai tanpa membayar.
 ```
 
+**What's New**
+```
+Semua grafis digambar ulang: tamu, ruangan, perabot, jalan, danau, dan setiap ikon.
+
+- Momen cermin kini punya tiga langkah: gaya rambut, warna, dan riasan
+- Dua belas pelanggan tetap dengan kisah mereka, satu wajah baru setiap hari
+- Pengantin, anak-anak, bintang, dan tamu yang kehujanan
+- Keramaian hari Sabtu untuk ditaklukkan
+- Salon kedua di tepi pantai setelah yang pertama selesai
+- Seri perabot, pakaian, dan gayamu sendiri
+- Bagikan gambar sebelum dan sesudah
+- Target yang lebih jelas menuju setiap level
+```
+
 **Keywords**
 ```
 kuku,makeup,rias,dandan,potong,barber,pijat,sauna,kolam,resor,simulator,piksel,manajer,santai

@@ -48,6 +48,20 @@ Ten levels take you from the corner salon to a spa by the lake. Everything is dr
 The game is free to play, without ads. Purchases are optional and make things faster or fancier. Every room and every level can be reached without paying.
 ```
 
+**What's New**
+```
+All graphics are redrawn: guests, rooms, furniture, the street, the lake and every icon.
+
+- The mirror moment now has three steps: hairstyle, color and makeup
+- Twelve regulars with their own stories, one new face a day
+- Brides, children, stars and guests caught in the rain
+- A Saturday rush to beat
+- A second salon by the beach when the first one is complete
+- Furniture sets, outfits and a look of your own
+- Share a before and after picture
+- Clearer goals on the way to every level
+```
+
 **Keywords**
 ```
 nail,makeover,makeup,haircut,hairdresser,barber,massage,sauna,resort,simulator,pixel,manager,cozy
@@ -69,8 +83,8 @@ Salon Tycoon: Hair & Spa is a single-player idle tycoon game in pixel art, made 
 
 1. What the app is: the player runs a hair salon, checks in guests, places chairs, builds rooms and hires staff, from one chair to a spa by a lake (10 levels).
 2. How to test: no account and no login. Start the app and follow the guide (about one minute, it can be skipped). Tap the guest at the desk, tap the guest in the chair, tap the coins, tap Build to buy a second chair.
-3. Mirror moment: about every 30 seconds a guest in a styling chair shows a pink mirror bubble. Tap it, read the wish and pick one of three hairstyles.
-4. In-app purchases: tap the bag icon at the top right. All six purchases are listed there (The Whole Spa is shown from level 4, the Starter Pack from the third session after level 2, for 72 hours). Restore purchases is at the bottom of the same sheet. There are no loot boxes and no ads.
+3. Mirror moment: about every 30 seconds a guest in a styling chair shows a pink mirror bubble. Tap it, read the wish and pick a hairstyle. Some guests also ask for a color and makeup.
+4. In-app purchases: tap the bag icon at the top right. All seven purchases are listed there, including the new Theme Pack, a consumable with the three decorations of the week's theme, theme hats for the guests and 300 diamonds (The Whole Spa is shown from level 4, the Starter Pack from the third session after level 2, for 72 hours). Restore purchases is at the bottom of the same sheet. There are no loot boxes and no ads.
 5. External services: our own server salon.8bitcat.io (optional friend codes, gifts and push notifications), stats.8bitcat.io (our own anonymous game statistics) and appar.8bitcat.io (the list of our other games). No third-party SDK, no tracking, no AI features.
 6. The game is the same in all regions. It is not in a regulated industry and contains no third-party material.
 

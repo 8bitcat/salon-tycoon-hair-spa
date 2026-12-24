@@ -35,7 +35,7 @@ export const kanKopa = () => !!NP() || TESTKOP;
 const priser = {};
 // ett nytt köp visas först när App Store har godkänt det och svarar med ett pris
 export const harVara = (k) => !!priser[k] || TESTKOP;
-export const prisText = (k) => priser[k] || PRODUKTER[k].usd;
+export const prisText = (k) => priser[k] || (NP() ? '...' : PRODUKTER[k].usd);   // kopkollen: inget pris förrän App Store har svarat
 let ge = () => false, harTx = () => false, sparaTx = () => {}, agt = () => false;
 // spel.js talar om hur ett köp ges, vilka transaktioner som redan bokförts och vilka engångsköp spelaren äger
 export function kopKopplingar(o){ ge = o.ge; harTx = o.harTx; sparaTx = o.sparaTx; agt = o.agt; }
@@ -85,7 +85,7 @@ export async function aterstall(tyst = false){
 export function startaButik(nar){
   const np = NP(); if(!np) return;
   try { np.addListener?.('transactionUpdated', (tx) => { const k = bokfor(tx); if(k){ if(!kopPagar) h('kop'); nar?.(k); } }); } catch { /* ok */ }
-  np.getProducts({ productIdentifiers: Object.keys(PRODUKTER).map(k => PFX + k), productType: 'inapp' })
+  np.getProducts({ productIdentifiers: Object.keys(PRODUKTER).map(k => PFX + k), productType: 'inapp', vantaTills: true })
     .then((r) => { for(const pr of r?.products || []){ const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length);
       if(PRODUKTER[k] && pr.priceString){ priser[k] = String(pr.priceString).replace(/[\u00a0\u202f\u2009]/g, ' '); } } nar?.(null); })
     .catch(() => {});

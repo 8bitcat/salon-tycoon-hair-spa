@@ -48,6 +48,20 @@ On seviye seni köşedeki salondan göl kıyısındaki spaya götürür. Her şe
 Oyun ücretsizdir ve reklam içermez. Satın alımlar isteğe bağlıdır, işleri hızlandırır ya da daha şık yapar. Her odaya ve her seviyeye ödeme yapmadan ulaşabilirsin.
 ```
 
+**What's New**
+```
+Tüm grafikler yeniden çizildi: müşteriler, odalar, mobilyalar, sokak, göl ve her simge.
+
+- Ayna anı artık üç adım: saç modeli, renk ve makyaj
+- Kendi hikâyeleri olan on iki müdavim, her gün yeni bir yüz
+- Gelinler, çocuklar, yıldızlar ve yağmura yakalanan müşteriler
+- Üstesinden gelinecek bir cumartesi yoğunluğu
+- İlk salon tamamlanınca sahilde ikinci bir salon
+- Mobilya serileri, kıyafetler ve sana özel bir stil
+- Öncesi ve sonrası resmini paylaş
+- Her seviyeye giden yolda daha net hedefler
+```
+
 **Keywords**
 ```
 tırnak,makyaj,saç,kesim,berber,masaj,sauna,havuz,otel,simülasyon,piksel,işletme,dekorasyon,stil

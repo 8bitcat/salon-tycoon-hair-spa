@@ -48,6 +48,20 @@ Tien levels brengen je van de hoeksalon naar een spa aan het meer. Alles is gete
 Het spel is gratis te spelen, zonder reclame. Aankopen zijn optioneel en maken dingen sneller of chiquer. Elke kamer en elk level is te bereiken zonder te betalen.
 ```
 
+**What's New**
+```
+Alle graphics zijn opnieuw getekend: gasten, kamers, meubels, de straat, het meer en elk icoon.
+
+- Het spiegelmoment heeft nu drie stappen: kapsel, kleur en make-up
+- Twaalf vaste gasten met hun eigen verhaal, elke dag een nieuw gezicht
+- Bruiden, kinderen, sterren en gasten die nat zijn van de regen
+- Een zaterdagdrukte om te overwinnen
+- Een tweede salon aan het strand als de eerste af is
+- Meubelseries, kleding en een eigen stijl
+- Deel een foto van voor en na
+- Duidelijkere doelen op weg naar elk level
+```
+
 **Keywords**
 ```
 nagels,make-up,kapper,kapsel,haar,makeover,massage,sauna,wellness,hotel,simulatie,pixel,manager

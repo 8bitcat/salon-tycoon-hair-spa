@@ -48,6 +48,20 @@ Tio nivåer tar dig från hörnsalongen till ett spa vid sjön. Allt är ritat i
 Spelet är gratis att spela, utan annonser. Köpen är frivilliga och gör det snabbare eller finare. Alla rum och nivåer går att nå utan att betala.
 ```
 
+**What's New**
+```
+All grafik är omritad: kunderna, rummen, möblerna, gatan, sjön och varje ikon.
+
+- Spegelstunden har nu tre steg: frisyr, färg och smink
+- Tolv stamkunder med egna historier, ett nytt ansikte om dagen
+- Brudar, barn, stjärnor och regnvåta kunder
+- En lördagsrusning att klara
+- En andra salong vid stranden när den första är färdig
+- Möbelserier, kläder och en egen stil
+- Dela en bild på före och efter
+- Tydligare mål på vägen till varje nivå
+```
+
 **Keywords**
 ```
 frisör,skönhet,hår,naglar,smink,massage,bastu,frisyr,klippa,pixel,simulator,mysigt,bygga,resort

@@ -48,6 +48,20 @@ Kymmenen tasoa vie sinut kulmasalongista järvenrannan kylpylään. Kaikki on pi
 Peli on ilmainen pelata, eikä siinä ole mainoksia. Ostokset ovat vapaaehtoisia ja tekevät asioista nopeampia tai hienompia. Kaikki huoneet ja tasot voi saavuttaa maksamatta.
 ```
 
+**What's New**
+```
+Kaikki grafiikka on piirretty uudelleen: asiakkaat, huoneet, kalusteet, katu, järvi ja jokainen kuvake.
+
+- Peilihetkessä on nyt kolme vaihetta: kampaus, väri ja meikki
+- Kaksitoista kanta-asiakasta omine tarinoineen, uudet kasvot joka päivä
+- Morsiamia, lapsia, tähtiä ja sateen kastelemia asiakkaita
+- Lauantain ruuhka selvitettäväksi
+- Toinen salonki rannalla, kun ensimmäinen on valmis
+- Kalustesarjoja, vaatteita ja oma tyyli
+- Jaa kuva ennen ja jälkeen
+- Selkeämmät tavoitteet matkalla jokaiselle tasolle
+```
+
 **Keywords**
 ```
 kauneus,hiukset,kynnet,meikki,hieronta,sauna,kampaus,parturi,pikseli,simulaattori,kylpylä,hoitola

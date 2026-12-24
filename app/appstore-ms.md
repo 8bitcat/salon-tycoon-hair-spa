@@ -48,6 +48,20 @@ Sepuluh tahap membawa anda daripada salon penjuru ke spa di tepi tasik. Semuanya
 Game ini percuma untuk dimainkan, tanpa iklan. Pembelian adalah pilihan dan menjadikan semuanya lebih pantas atau lebih mewah. Setiap bilik dan setiap tahap boleh dicapai tanpa membayar.
 ```
 
+**What's New**
+```
+Semua grafik dilukis semula: tetamu, bilik, perabot, jalan, tasik dan setiap ikon.
+
+- Detik cermin kini ada tiga langkah: gaya rambut, warna dan solekan
+- Dua belas pelanggan tetap dengan kisah sendiri, satu wajah baharu setiap hari
+- Pengantin, kanak-kanak, bintang dan tetamu yang basah kerana hujan
+- Kesibukan hari Sabtu untuk ditangani
+- Salon kedua di tepi pantai apabila yang pertama siap
+- Siri perabot, pakaian dan gaya anda sendiri
+- Kongsi gambar sebelum dan selepas
+- Matlamat yang lebih jelas menuju setiap tahap
+```
+
 **Keywords**
 ```
 kuku,solekan,mekap,gunting,dandan,urut,sauna,kolam,resort,simulator,piksel,pengurus,hiasan,santai

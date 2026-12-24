@@ -48,6 +48,20 @@ Dieci livelli ti portano dal salone all'angolo a una spa sul lago. Tutto è dise
 Il gioco è gratis e senza pubblicità. Gli acquisti sono facoltativi e rendono tutto più veloce o più elegante. Puoi raggiungere ogni stanza e ogni livello senza pagare.
 ```
 
+**What's New**
+```
+Tutta la grafica è ridisegnata: clienti, stanze, mobili, la strada, il lago e ogni icona.
+
+- Il momento allo specchio ora ha tre passi: acconciatura, colore e trucco
+- Dodici clienti abituali con le loro storie, un volto nuovo al giorno
+- Spose, bambini, star e clienti bagnati dalla pioggia
+- Un sabato affollato da superare
+- Un secondo salone sulla spiaggia quando il primo è completo
+- Serie di mobili, abiti e uno stile tutto tuo
+- Condividi un'immagine prima e dopo
+- Obiettivi più chiari verso ogni livello
+```
+
 **Keywords**
 ```
 unghie,trucco,capelli,acconciatura,barbiere,massaggio,sauna,bellezza,simulatore,pixel,gestionale

@@ -48,6 +48,20 @@ Dix niveaux te mènent du salon du coin au spa au bord du lac. Tout est dessiné
 Le jeu est gratuit et sans publicité. Les achats sont facultatifs et rendent les choses plus rapides ou plus chics. Toutes les pièces et tous les niveaux sont accessibles sans payer.
 ```
 
+**What's New**
+```
+Tous les graphismes sont redessinés : clients, pièces, meubles, rue, lac et chaque icône.
+
+- Le moment miroir a maintenant trois étapes : coiffure, couleur et maquillage
+- Douze habitués avec leurs histoires, un nouveau visage par jour
+- Des mariées, des enfants, des stars et des clients trempés par la pluie
+- Un coup de feu du samedi à relever
+- Un deuxième salon à la plage quand le premier est terminé
+- Des séries de meubles, des tenues et un style à vous
+- Partagez une image avant et après
+- Des objectifs plus clairs vers chaque niveau
+```
+
 **Keywords**
 ```
 ongles,maquillage,relooking,coiffeur,barbier,massage,sauna,piscine,simulation,pixel,gestion,détente

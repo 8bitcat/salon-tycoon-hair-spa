@@ -48,6 +48,20 @@ Diez niveles te llevan del salón de barrio a un spa junto al lago. Todo está d
 El juego es gratis y no tiene anuncios. Las compras son opcionales y sirven para ir más rápido o tener cosas más bonitas. Puedes llegar a todas las salas y todos los niveles sin pagar.
 ```
 
+**What's New**
+```
+Todos los gráficos son nuevos: clientes, salas, muebles, la calle, el lago y cada icono.
+
+- El momento del espejo ahora tiene tres pasos: peinado, color y maquillaje
+- Doce clientes habituales con su propia historia, una cara nueva al día
+- Novias, niños, estrellas y clientes empapados por la lluvia
+- Una hora punta del sábado que superar
+- Un segundo salón en la playa cuando el primero esté completo
+- Series de muebles, ropa y un estilo propio
+- Comparte una imagen del antes y el después
+- Objetivos más claros hacia cada nivel
+```
+
 **Keywords**
 ```
 uñas,maquillaje,peinado,estilista,barbero,masaje,sauna,cambio,look,simulador,pixel,gestión,acogedor

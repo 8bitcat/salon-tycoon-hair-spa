@@ -48,6 +48,20 @@ Zehn Level führen dich vom Ecksalon bis zum Spa am See. Alles ist in warmer, ge
 Das Spiel ist gratis spielbar und ohne Werbung. Käufe sind freiwillig und machen manches schneller oder schicker. Jeder Raum und jedes Level ist auch ohne Bezahlen erreichbar.
 ```
 
+**What's New**
+```
+Die gesamte Grafik ist neu gezeichnet: Gäste, Räume, Möbel, die Straße, der See und jedes Symbol.
+
+- Der Spiegelmoment hat jetzt drei Schritte: Frisur, Farbe und Make-up
+- Zwölf Stammgäste mit eigenen Geschichten, jeden Tag ein neues Gesicht
+- Bräute, Kinder, Stars und vom Regen überraschte Gäste
+- Ein Samstagsansturm zum Meistern
+- Ein zweiter Salon am Strand, wenn der erste fertig ist
+- Möbelserien, Outfits und ein eigener Look
+- Teile ein Vorher-Nachher-Bild
+- Klarere Ziele auf dem Weg zu jedem Level
+```
+
 **Keywords**
 ```
 nägel,schminken,makeup,frisur,haare,umstyling,massage,sauna,wellness,hotel,simulator,pixel,manager
