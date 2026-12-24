@@ -125,3 +125,8 @@ gav 25 gånger mer än spelandet, fyra dagar av fjorton var utan något nytt, k�
 - **Kvarvarande risk:** hjälpfilerna (vänner, ljud, i18n, plattform) är till stor del samma som i syskonspelen.
 - **PPO-testet och Bröllopsveckan** startas när 1.0.1 är ute.
 - **Prov:** nio spelprov och menyer på 15 språk godkända, köp 7/7, I BALANS 21 av 21, inskickskoll 0 fel.
+
+## 1.0.1 ute, produktsidetestet (25 dec 2026)
+- **p6 är inskickat:** testet «Mirror first» visar spegelstunden som första bild för hälften av besökarna. Bilderna är desamma, bara ordningen skiljer.
+- **p7 görs inte som det var tänkt:** temat Bröllopsveckan återkommer var fjärde vecka med samma tre möbler. Apple avvisar händelser om sådant som
+  redan finns eller återkommer för ofta (2.3.13, Momiji 23 dec). En händelse blir möjlig först med något nytt i spelet.

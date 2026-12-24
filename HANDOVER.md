@@ -5,10 +5,10 @@ startsida, integritet, support och senare version.json). Server: Cloudflare Work
 Koncept: `KONCEPT.md`. Alla val och K1–K27-kontrollen: `BESLUT.md`.
 
 ## Läget nu
-- **1.0 är ute i App Store** sedan 24 dec. Självuppdatering **1.0.1** (allt från bygge 2–8, köpskyddet och guidefixen) släpptes samma dag.
-- **Appversion 1.0.1 (bygge 9) granskas:** reviewSubmission `55faf322-1ff5-48c0-8eaf-6cd8d6032984`, WAITING_FOR_REVIEW sedan 24 dec 18:33,
-  AFTER_APPROVAL, med köpet `tema`. Samma spelkod som självuppdateringen. **Ingen självuppdatering medan den granskas.**
-- **App Store-bilderna och ikonen byts med 1.0.1.** Siffror före och efter det datum då 1.0.1 går ut går inte att jämföra rakt av.
+- **1.0.1 (bygge 9) är ute i App Store** sedan natten till 25 dec, med köpet `tema`. Alla sju köp är godkända. Ingen appversion granskas.
+- **App Store-bilderna och ikonen byttes 25 dec.** Siffror före och efter går inte att jämföra rakt av.
+- **Produktsidetestet «Mirror first»** (`932c608c-6298-461c-8278-1aa646b85505`): spegelstunden först, 50 % av besökarna, 15 språk. Inskickat 25 dec
+  (`8b603ac2-7cd7-42c7-8772-7c99e349ca6c`). Apple granskar det först, och det **måste startas för hand** efter godkännandet: `node asc/asc-ppo.mjs starta`.
 - **TestFlight:** bygge 9 VALID, IN_BETA_TESTING, Carl INSTALLED. inskickskoll 0 fel, 0 varningar.
 - **Butiken:** 15 språk, 90 bilder (bara 6,9"), gratis, 174 länder (inte Kina).
 - **Inget riktigt köp är bekräftat än.** Alla sju är provköpta med låtsad butik (kopkollen 7/7).
@@ -18,12 +18,12 @@ Koncept: `KONCEPT.md`. Alla val och K1–K27-kontrollen: `BESLUT.md`.
   `node krav.mjs salontycoonhairspa`. Den ska svara I BALANS före varje bygge.
 
 ## Nästa steg
-1. **När 1.0.1 är godkänd:** starta PPO-testet med spegelstunden först (p6) och lägg upp Bröllopsveckan som händelse (p7). De väntar, eftersom
-   ett test nu skulle jämföra med de gamla bilderna. Verktyg att kopiera: `mobilfabriken/app/tools/asc-ppo.mjs` och `asc-event.mjs`
-   (byt app-id). Nya ändringar går sedan ut med `node tools/slapp.mjs 1.0.2 "Vad som är nytt"`.
+1. **Starta produktsidetestet** när Apple har godkänt det (`node asc/asc-ppo.mjs lage`, sedan `starta`). Låt det gå minst 14 dagar.
+   Nya ändringar släpps med `node tools/slapp.mjs 1.0.2 "Vad som är nytt"`.
+   **Bröllopsveckan (p7) skickas inte in som händelse**, se BESLUT.md 25 dec. En händelse kräver nytt innehåll i spelet först.
 2. **Vid avslag:** `node asc/asc-app.mjs inskick`, läs `D:\GamesProjects\APPLE-FEL.md`, rätta och skicka om. Undantag: vid **4.3(a)** skickas inget
    in igen förrän Carl har sett en plan.
-3. **Medan 1.0.1 granskas:** ändringar byggs som nästa bygge av 1.0.1 till TestFlight. Rör inte inskicket.
+3. **Medan en version granskas:** ändringar byggs som nästa bygge av den till TestFlight. Rör inte inskicket.
 4. **Kolla köpen** i `stats.8bitcat.io/r` (`kop_fel_rader`) dagen efter släppet. Fel minuterna efter inskicket är Apples granskning.
 
 ## Så här gör man
