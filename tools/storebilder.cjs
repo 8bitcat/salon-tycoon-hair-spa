@@ -6,7 +6,7 @@ const K = require('./skott.cjs'), { spar } = require('./spar.cjs'), fs = require
 const E = (T, f, a) => T.p.evaluate(f, a); const rena = () => { __spel.stangKort(true); __spel.stangLada(true); document.querySelector('#besked').classList.remove('syns'); };
 async function sprak(b, s, l){
   const txt = JSON.parse(fs.readFileSync(path.join(ROT, 'app', `bildtexter-${l}.json`), 'utf8')), mapp = path.join(ROT, 'app', 'store', 'skarmbilder', l); fs.mkdirSync(mapp, { recursive: true });
-  const o = { w: 400, h: 780, skala: 3, notch: false, q: 'tid=12&lang=' + l }, bilder = [], tag = async (T) => bilder.push((await T.p.screenshot()).toString('base64')); const dag = 1, guld = { gava: { dag: new Date().toLocaleDateString('sv-SE'), n: 2, svit: 2 }, pass: 0 };
+  const o = { w: 400, h: 780, skala: 3, notch: false, q: 'tid=12&lang=' + l }, bilder = [], tag = async (T) => { await T.p.addStyleTag({ content: '#besked{display:none!important}' }); bilder.push((await T.p.screenshot()).toString('base64')); }; const dag = 1, guld = { gava: { dag: new Date().toLocaleDateString('sv-SE'), n: 2, svit: 2 }, pass: 0 };
   const T = await K.telefon(b, s, { ...o, spar: spar('mitt', { ...guld, spegel: 40 }) }), S = await K.telefon(b, s, { ...o, spar: spar('slut', guld) });
   await T.sek(38); await S.sek(60); for(const X of [T, S]) await E(X, rena);
   await E(T, () => { const S = __spel.sal; for(let i = 0; i < 400 && !(S.hogar.filter((h) => ['klipp', 'tvatt'].includes(h.k)).length >= 3 && S.kunder.some((k) => k.spegel)); i++) __spel.steg(.05); __spel.stangKort(true); __spel.scen.aka(160, true); }); await T.vant(120); await tag(T);

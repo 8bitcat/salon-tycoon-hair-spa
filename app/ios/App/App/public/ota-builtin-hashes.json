@@ -113,7 +113,7 @@
       "size": 1116
     },
     "js/config.js": {
-      "sha256": "f38b98dae654b257a2e229e37fe26ddcf47e80a8a5a8971b565ec8f6766e13fe",
+      "sha256": "f0b816720290ac88e12759a90cec75184cc0f17c0d93714ecbdccd9f1cc06705",
       "size": 389
     },
     "js/data.js": {
@@ -253,8 +253,8 @@
       "size": 9279
     },
     "privacy.html": {
-      "sha256": "909898565c98d37f7996cb73b2e19ad0ce335692d858fd7b34569c39384548b0",
-      "size": 7281
+      "sha256": "86e7a43754a611e2cebc0617d9cce10e5a1cfb8f867ee494101527e9b158f74f",
+      "size": 7304
     },
     "stil.css": {
       "sha256": "1861012b3a3774384038462b6a510fa95806ce044c010581f7a139be9c8e8eb1",
